@@ -8,25 +8,79 @@
     </button>
 
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav ms-auto align-items-center">
+      <ul class="navbar-nav ms-auto align-items-center gap-lg-1">
         <li class="nav-item">
           <a class="nav-link" href="{% url 'home:index' %}">Home</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#">Catalogue</a>
+          <a class="nav-link" href="{% url 'catalogue:car_list' %}">Catalogue</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#">Cart</a>
+          <a class="nav-link" href="{% url 'home:about' %}">About</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#">Account</a>
+          <a class="nav-link" href="{% url 'home:contact' %}">Contact</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#">Management</a>
+          <a class="nav-link" href="{% url 'orders:cart_detail' %}">
+            Cart{% if request.session.cart %} <span class="badge bg-primary">{{ request.session.cart|length }}</span>{% endif %}
+          </a>
         </li>
 
-        <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
-          <button id="darkModeToggle" type="button" class="btn btn-outline-light btn-sm">Dark Mode</button>
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'accounts:profile' %}">
+              Account
+              {% if user.is_superuser %}
+                <span class="badge bg-danger ms-1">Superuser</span>
+              {% elif user.is_staff %}
+                <span class="badge bg-warning text-dark ms-1">Employee</span>
+              {% else %}
+                <span class="badge bg-secondary ms-1">Member</span>
+              {% endif %}
+            </a>
+          </li>
+
+          {% if user.is_staff %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle text-warning" href="#" id="managementDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Management
+              </a>
+              <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="managementDropdown">
+                <li><a class="dropdown-item" href="{% url 'catalogue:car_create' %}">Add Vehicle</a></li>
+                <li><a class="dropdown-item" href="{% url 'orders:manage_orders' %}">Manage Orders</a></li>
+                <li><a class="dropdown-item" href="{% url 'catalogue:analytics_dashboard' %}">Analytics Dashboard</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{% url 'admin:index' %}">Django Admin (/admin/)</a></li>
+              </ul>
+            </li>
+          {% endif %}
+
+          <li class="nav-item ms-lg-2">
+            <form method="post" action="{% url 'accounts:logout' %}" class="d-inline m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:login' %}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Register</a>
+          </li>
+        {% endif %}
+
+        <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+          <button
+            id="darkModeToggle"
+            type="button"
+            class="btn btn-outline-light btn-sm"
+            aria-label="Toggle dark mode"
+            title="Toggle dark mode"
+          >
+            <i id="darkModeIcon" class="bi bi-sun-fill"></i>
+          </button>
         </li>
       </ul>
     </div>

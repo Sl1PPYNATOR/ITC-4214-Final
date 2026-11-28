@@ -1,0 +1,320 @@
+/*Typography And Global Styling */
+.text-primary {
+    color: #0066b2 !important; 
+}
+
+.navbar-brand {
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+}
+
+.tracking-tight {
+    letter-spacing: -0.5px;
+}
+
+.hover-link {
+    transition: color 0.2s ease-in-out;
+}
+.hover-link:hover {
+    color: #0066b2 !important;
+}
+.navbar-nav .nav-link {
+    transition: color 0.2s ease-in-out !important;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:focus {
+    color: #0066b2 !important; 
+}
+
+.navbar-nav .nav-link.active {
+    color: #0066b2 !important;
+    font-weight: 600;
+}
+
+footer .text-reset {
+    transition: color 0.2s ease-in-out !important;
+}
+
+footer .text-reset:hover {
+    color: #0066b2 !important;
+}
+
+/*Hero Banner And Header Elements*/
+.hero-automotive-banner {
+    background-image: url('../img/bmw-banner.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    height: 400px;
+    position: relative;
+    border-bottom: 3px solid #0066b2;
+}
+
+.hero-dark-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.text-light-gray {
+    color: rgba(255, 255, 255, 0.65) !important;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+}
+
+#navbar-placeholder {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    background-color: #212529;
+}
+
+/*Dark Mode Overrides*/
+body.dark-mode {
+    background-color: #121212 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .card,
+body.dark-mode .list-group-item,
+body.dark-mode .modal-content,
+body.dark-mode .table {
+    background-color: #1e1e1e !important;
+    color: #e0e0e0 !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode .navbar-dark {
+    background-color: #03030a !important;
+}
+
+body.dark-mode footer {
+    background-color: #03030a !important;
+    color: #aaa !important;
+}
+
+/*Buttons And Cards Components*/
+.card {
+    background-color: #d8d8d8a2 !important;
+}
+
+.btn-custom-primary {
+    background-color: #0066b2 !important;
+    color: #ffffff !important;
+}
+
+.btn-custom-primary:hover {
+    background-color: #004e8a !important;
+    color: #ffffff !important;
+}
+
+/*Tables And Responsive Layouts*/
+.table.align-middle.mb-0 > thead.table-dark,
+.table > thead.table-dark > tr,
+.table > thead.table-dark > tr > th {
+    background-color: #6c757d !important;
+    color: #ffffff !important;
+    border-color: #0066b2 !important;
+}
+
+body.dark-mode .table > thead.table-dark > tr > th {
+    background-color: #212529 !important;
+    color: #ffffff !important;
+    border-color: #0066b2 !important;
+}
+
+.table td, .table th {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.table th {
+    white-space: nowrap !important;
+}
+
+.truncated-desc {
+    cursor: pointer;
+}
+.truncated-desc:hover {
+    color: #0a58ca;
+}
+
+/* Mobile responsive card-style table*/
+@media (max-width: 767.98px) {
+    .table thead {
+        display: none;
+    }
+    
+    .table tr {
+        display: block;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+        padding: 1rem;
+    }
+
+    .table tr td {
+        color: #212529;
+    }
+
+    .table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: right;
+        padding: 0.5rem 0;
+        border: none !important;
+    }
+
+    .table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        text-align: left;
+        color: #495057;
+        margin-right: 1rem;
+        flex-shrink: 0;
+        white-space: nowrap;
+        min-width: 110px;
+    }
+
+    .table td[data-label="Actions"] .d-flex {
+        gap: 1.2rem !important;
+    }
+}
+
+body.dark-mode .table tr {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    box-shadow: none !important;
+}
+
+body.dark-mode .table tr td {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .table td::before {
+    color: #adb5bd !important;
+}
+
+.table td:last-child, 
+.table th:last-child,
+.table .btn {
+    white-space: nowrap !important;
+}
+
+.table .btn-sm {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+}
+
+/*Modals And Description Popups*/
+.custom-desc-modal {
+    background-color: #e9ecef;
+    color: #343a40;
+    border: 1px solid #ced4da;
+}
+
+.custom-desc-modal .modal-header {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.custom-desc-modal .modal-title {
+    color: #343a40;          
+}
+
+.custom-desc-modal .btn-close {
+    filter: none; 
+}
+
+[data-bs-theme="dark"] .custom-desc-modal,
+.dark-mode .custom-desc-modal,
+body.dark-mode .custom-desc-modal {
+    background-color: #212529;
+    color: #ffffff !important;
+    border: 1px solid #495057;
+}
+
+[data-bs-theme="dark"] .custom-desc-modal .modal-title,
+.dark-mode .custom-desc-modal .modal-title,
+body.dark-mode .custom-desc-modal .modal-title {
+    color: #ffffff !important;
+}
+
+[data-bs-theme="dark"] .custom-desc-modal .modal-header,
+.dark-mode .custom-desc-modal .modal-header,
+body.dark-mode .custom-desc-modal .modal-header {
+    border-bottom: 1px solid #495057;
+}
+
+[data-bs-theme="dark"] .custom-desc-modal .btn-close,
+.dark-mode .custom-desc-modal .btn-close,
+body.dark-mode .custom-desc-modal .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/*Kanban Board Layout And Cards*/
+.kanban-column {
+    background-color: #f8f9fa !important;
+    border: 1px solid #dee2e6 !important;
+    display: flex;
+    flex-direction: column;
+    min-height: 500px !important;
+    height: 100%;
+}
+
+body.dark-mode .kanban-column {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+.kanban-dropzone {
+    flex: 1 1 auto;
+    min-height: 400px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.task-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+body.dark-mode .kanban-column h5 {
+    color: #f8f9fa !important;
+}
+.task-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+body.dark-mode .task-card {
+    background-color: #2b3035 !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+.card canvas {
+    max-height: 250px !important;
+}
+
+/*Activity Feed Overflow And Text Wrapping Fixes*/
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+#activityLogContainer, .activity-feed, .card {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.activity-item, .activity-message, .activity-item span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
+}

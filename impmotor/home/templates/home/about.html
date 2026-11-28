@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}About | Imperium Motoring{% endblock %}
+
+{% block extra_head %}
+<script src="{% static 'js/carousel.js' %}" defer></script>
+{% endblock %}
+
+{% block body %}
+<section class="mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="fw-bold mb-4">About Imperium Motoring</h1>
+            <span class="text-primary text-uppercase fw-bold small d-block mb-1">Our Heritage &amp; Craft</span>
+
+            <div class="border-start border-primary border-4 ps-3 mb-4">
+                <p class="text-muted lead mb-0">
+                    At Imperium Motoring, curating, restoring, and maintaining distinctive vehicles is far more than routine mechanical work—it is a labor of love dedicated to preserving automotive art. Founded by lifelong enthusiasts, our showroom and workshop were born from an unyielding passion for legendary engineering, timeless styling, and authentic driving character.
+                </p>
+            </div>
+            <p class="text-muted mb-3">
+                Every member of our team brings decades of specialized experience, meticulous attention to detail, and a deep, personal reverence for performance and classic motoring. Whether we are preparing a collector grand tourer, tuning a high-strung inline-six, or sourcing authentic period-correct components, we treat every vehicle with the care of a custodian.
+            </p>
+            <p class="text-muted mb-4">
+                Our mission is simple: to deliver uncompromising quality, transparent history, and tailored acquisition for discerning drivers. When you connect with Imperium Motoring, you are joining a community that values precision, heritage, and the pure thrill of the open road.
+            </p>
+
+            <div class="row g-3 pt-2">
+                <div class="col-md-4">
+                    <div class="card bg-secondary bg-opacity-10 border-0 shadow-sm h-100 text-center p-4">
+                        <h3 class="fw-bold text-primary mb-1">25+</h3>
+                        <small class="text-muted text-uppercase fw-semibold">Years Experience</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-secondary bg-opacity-10 border-0 shadow-sm h-100 text-center p-4">
+                        <h3 class="fw-bold text-success mb-1">100%</h3>
+                        <small class="text-muted text-uppercase fw-semibold">Verified Specs</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-secondary bg-opacity-10 border-0 shadow-sm h-100 text-center p-4">
+                        <h3 class="fw-bold text-warning mb-1">55+</h3>
+                        <small class="text-muted text-uppercase fw-semibold">Vehicles Curated</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Meet Our Specialists</h2>
+        <p class="text-muted">The master craftsmen, engineers, and concierge team behind Imperium Motoring.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card bg-secondary bg-opacity-10 border-0 shadow-sm h-100 text-center p-4">
+                <img src="{% static 'img/team/hans-gruber.webp' %}" alt="Hans Gruber" class="rounded-circle mx-auto mb-3 shadow" style="width: 100px; height: 100px; object-fit: cover;">
+                <h4 class="fw-bold h5 mb-1">Hans Gruber</h4>
+                <span class="badge bg-primary mb-3 mx-auto">Lead Restorer &amp; Engine Specialist</span>
+                <p class="text-muted small mb-0">Over 25 years specializing in classic performance engine rebuilds, drivetrain inspection, and tuning.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-secondary bg-opacity-10 border-0 shadow-sm h-100 text-center p-4">
+                <img src="{% static 'img/team/friedrich-nietzsche.webp' %}" alt="Friedrich Nietzsche" class="rounded-circle mx-auto mb-3 shadow" style="width: 100px; height: 100px; object-fit: cover;">
+                <h4 class="fw-bold h5 mb-1">Friedrich Nietzsche</h4>
+                <span class="badge bg-success mb-3 mx-auto">Bodywork &amp; Paint Master</span>
+                <p class="text-muted small mb-0">Expert in traditional metal fabrication, corrosion remediation, and authentic classic paint matching.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-secondary bg-opacity-10 border-0 shadow-sm h-100 text-center p-4">
+                <img src="{% static 'img/team/arnold-schwarzenegger.webp' %}" alt="Arnold Schwarzenegger" class="rounded-circle mx-auto mb-3 shadow" style="width: 100px; height: 100px; object-fit: cover;">
+                <h4 class="fw-bold h5 mb-1">Arnold Schwarzenegger</h4>
+                <span class="badge bg-warning text-dark mb-3 mx-auto">Logistics &amp; Operations Lead</span>
+                <p class="text-muted small mb-0">Manages vehicle sourcing, delivery coordination, and client milestone reporting across the dealership.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Workshop Insights &amp; Process</h2>
+        <p class="text-muted">A dynamic look into our preparation and curation workflow.</p>
+    </div>
+
+    <div id="about-carousel"
+        data-img1="{% static 'img/about-carousel/1.png' %}"
+        data-img2="{% static 'img/about-carousel/2.png' %}"
+        data-img3="{% static 'img/about-carousel/3.png' %}">
+        {% include "partials/carousel.html" %}
+    </div>
+</section>
+{% endblock %}

@@ -3,6 +3,17 @@
 {% block title %}Home | Imperium Motoring{% endblock %}
 
 {% block body %}
-    <h1>Imperium Motoring</h1>
-    <p>Curated automotive dealership.</p>
+<section class="py-5 bg-body-tertiary rounded-3 border mb-4">
+  <div class="container py-4">
+    <h1 class="display-5 fw-bold mb-3">Imperium Motoring</h1>
+    <p class="lead text-muted mb-4">
+      Curated performance, grand touring, and collector vehicles with transparent history and tailored acquisition.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'catalogue:car_list' %}" class="btn btn-primary btn-lg">Explore Catalogue</a>
+      <a href="{% url 'home:about' %}" class="btn btn-outline-secondary btn-lg">About Us</a>
+      <a href="{% url 'home:contact' %}" class="btn btn-outline-secondary btn-lg">Contact Showroom</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

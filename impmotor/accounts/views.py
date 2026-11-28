@@ -1,6 +1,6 @@
 from django.contrib.auth import login
 from django.shortcuts import redirect, render
-
+from django.http import HttpResponse
 from .forms import RegisterForm
 
 #temp
@@ -14,3 +14,6 @@ def register_view(request):
     else:
         form = RegisterForm()
     return render(request, "accounts/register.html", {"form": form})
+
+def profile_view(request):
+    return HttpResponse("Profile (coming soon)")

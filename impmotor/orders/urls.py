@@ -6,6 +6,7 @@ app_name = "orders"
 
 urlpatterns = [
     path("", views.order_list, name="order_list"),
+    path("cart/", views.cart_detail, name="cart_detail"),
     path("create/<int:car_pk>/", views.order_create, name="order_create"),
     path("<int:pk>/", views.order_detail, name="order_detail"),
 ]
