@@ -18,6 +18,10 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
+    path("admin/", admin.site.urls),
     path("", include("home.urls")),
-    path('admin/', admin.site.urls),
+    path("catalogue/", include("catalogue.urls", namespace="catalogue")),
+    path("accounts/", include("accounts.urls", namespace="accounts")),
+    path("interactions/", include("interactions.urls", namespace="interactions")),
+    path("orders/", include("orders.urls", namespace="orders")),
 ]
