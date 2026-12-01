@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+
+{% block title %}Create an Account | Imperium Motoring{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0 p-4">
+      <h2 class="fw-bold mb-3">Create an Account</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+            {% for error in field.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary w-100">Register</button>
+      </form>
+
+      <p class="text-muted small mt-3 mb-0">
+        Already have an account? <a href="{% url 'accounts:login' %}">Log in here</a>.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

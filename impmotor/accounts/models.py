@@ -23,19 +23,24 @@ class UserProfile(models.Model):
     )
     phone = models.CharField(max_length=25, blank=True)
     city = models.CharField(max_length=80, blank=True)
-    bio = models.TextField(blank=True)
+    bio = models.TextField(max_length=300, blank=True)
 
     def save(self, *args, **kwargs):
-        # Keep role and Django's built-in staff/superuser flags aligned
         if self.user.is_superuser:
             self.role = "superuser"
-        elif self.user.is_staff or self.role == "employee":
-            self.role = "employee"
             if not self.user.is_staff:
                 self.user.is_staff = True
                 self.user.save(update_fields=["is_staff"])
-        else:
-            self.role = "registered"
+        elif self.role == "employee":
+            if not self.user.is_staff:
+                self.user.is_staff = True
+                self.user.save(update_fields=["is_staff"])
+        elif self.role == "registered" and self.user.is_staff:
+            self.user.is_staff = False
+            self.user.save(update_fields=["is_staff"])
+        elif self.user.is_staff and self.role != "employee":
+            self.role = "employee"
+
         super().save(*args, **kwargs)
 
     @property
@@ -47,7 +52,7 @@ class UserProfile(models.Model):
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
-def create_or_update_user_profile(_sender, instance, created, **kwargs):
+def create_user_profile(sender, instance, created, **kwargs):
     if created:
         if instance.is_superuser:
             role = "superuser"
@@ -56,5 +61,3 @@ def create_or_update_user_profile(_sender, instance, created, **kwargs):
         else:
             role = "registered"
         UserProfile.objects.create(user=instance, role=role)
-    elif hasattr(instance, "profile"):
-        instance.profile.save()

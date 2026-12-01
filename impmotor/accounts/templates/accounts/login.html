@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+
+{% block title %}Login | Imperium Motoring{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm border-0 p-4">
+      <h2 class="fw-bold mb-3">Sign In</h2>
+
+      {% if form.errors %}
+        <div class="alert alert-danger">Invalid username or password. Please try again.</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="id_username" class="form-label">Username</label>
+          <input type="text" name="username" id="id_username" class="form-control" required autofocus>
+        </div>
+        <div class="mb-3">
+          <label for="id_password" class="form-label">Password</label>
+          <input type="password" name="password" id="id_password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+      </form>
+
+      <p class="text-muted small mt-3 mb-0">
+        Don't have an account? <a href="{% url 'accounts:register' %}">Create one here</a>.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
