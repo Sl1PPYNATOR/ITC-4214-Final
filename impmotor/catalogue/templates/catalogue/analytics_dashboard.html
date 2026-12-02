@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+
+{% block title %}Analytics Dashboard | Imperium Motoring{% endblock %}
+
+{% block body %}
+<h1 class="fw-bold mb-4">Catalogue Analytics</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0 p-3">
+      <span class="text-muted small">Total Vehicles</span>
+      <h2 class="fw-bold mb-0">{{ total_cars }}</h2>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0 p-3">
+      <span class="text-muted small">Available Vehicles</span>
+      <h2 class="fw-bold mb-0">{{ available_cars }}</h2>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0 p-3">
+      <span class="text-muted small">Total Vehicle Views</span>
+      <h2 class="fw-bold mb-0">{{ total_views }}</h2>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0 p-4 h-100">
+      <h5 class="fw-bold mb-3">Most Viewed Vehicles</h5>
+      <ul class="list-group list-group-flush">
+        {% for car in top_viewed %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <a href="{% url 'catalogue:car_detail' car.pk %}" class="text-decoration-none">{{ car.title }}</a>
+            <span class="badge bg-primary rounded-pill">{{ car.view_count }} views</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item px-0 text-muted">No vehicle views recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0 p-4 h-100">
+      <h5 class="fw-bold mb-3">Recent Searches</h5>
+      <ul class="list-group list-group-flush">
+        {% for log in recent_searches %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span>{{ log.query|default:"(Brand filter only)" }}</span>
+            <small class="text-muted">{{ log.brand_filter|default:"All brands" }}</small>
+          </li>
+        {% empty %}
+          <li class="list-group-item px-0 text-muted">No searches recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -3,10 +3,28 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
+class Country(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    code = models.CharField(max_length=3, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name_plural = "Countries"
+
+    def __str__(self):
+        return self.name
+
+
 class Brand(models.Model):
-    name = models.CharField(max_length=80, unique=True)
-    slug = models.SlugField(max_length=100, unique=True)
-    country = models.CharField(max_length=80, blank=True)
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=110, unique=True, blank=True)
+    country = models.ForeignKey(
+        Country,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="brands",
+    )
 
     class Meta:
         ordering = ["name"]
@@ -82,13 +100,18 @@ class Car(models.Model):
         on_delete=models.PROTECT,
         related_name="cars",
     )
-    title = models.CharField(max_length=160)
-    model_name = models.CharField(max_length=80)
+    title = models.CharField(max_length=200, blank=True)
+    model_name = models.CharField(max_length=120)
     year = models.PositiveIntegerField(
         validators=[MinValueValidator(1885), MaxValueValidator(9999)],
         help_text="4-digit model year (minimum 1885).",
     )
     price = models.DecimalField(max_digits=12, decimal_places=2)
+    horsepower = models.PositiveIntegerField(
+    null=True,
+    blank=True,
+    help_text="Output in horsepower (HP), e.g., 510.",
+    )
     engine_displacement = models.PositiveIntegerField(
         null=True,
         blank=True,
@@ -111,11 +134,16 @@ class Car(models.Model):
     is_available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    class Meta:
-        ordering = ["-created_at", "title"]
+    def save(self, *args, **kwargs):
+        if self.brand and self.year and self.model_name:
+            self.title = f"{self.year} {self.brand.name} {self.model_name}".strip()
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.year} {self.brand.name} {self.model_name} ({self.title})"
+        return self.title or f"{self.year} {self.brand.name} {self.model_name}".strip()
+
+    class Meta:
+        ordering = ["-created_at", "title"]
 
 
 class CarView(models.Model):

@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ car.title }} | Imperium Motoring{% endblock %}
+
+{% block body %}
+<div class="mb-3">
+  <a href="{% url 'catalogue:car_list' %}" class="text-decoration-none">&larr; Back to Catalogue</a>
+</div>
+
+<div class="card shadow-sm border-0 p-4">
+  <div class="row g-4 align-items-start">
+    <div class="col-md-5">
+      {% if car.image %}
+        <img src="{{ car.image.url }}" class="img-fluid rounded w-100" alt="{{ car.title }}">
+      {% else %}
+        <div class="bg-secondary-subtle text-muted rounded d-flex align-items-center justify-content-center" style="height: 280px;">
+          <i class="bi bi-car-front display-4"></i>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-7">
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+        <span class="text-muted">{{ car.brand.name }} &bull; {{ car.category }}</span>
+        {% if car.is_available %}
+          <span class="badge bg-success fs-6">Available</span>
+        {% else %}
+          <span class="badge bg-secondary fs-6">Unavailable</span>
+        {% endif %}
+      </div>
+
+      <h1 class="fw-bold mb-2">{{ car.title }}</h1>
+      <p class="text-primary fw-bold fs-3 mb-3">${{ car.price|floatformat:2 }}</p>
+
+      <dl class="row mb-3">
+        <dt class="col-sm-4 text-muted">Model</dt>
+        <dd class="col-sm-8">{{ car.model_name }} ({{ car.year }})</dd>
+
+        <dt class="col-sm-4 text-muted">Engine</dt>
+        <dd class="col-sm-8">
+          {{ car.get_engine_type_display }}{% if car.engine_displacement %} &bull; {{ car.engine_displacement }} cc{% endif %}
+        </dd>
+
+        <dt class="col-sm-4 text-muted">Fuel &amp; Transmission</dt>
+        <dd class="col-sm-8">{{ car.get_fuel_type_display }} &bull; {{ car.get_transmission_display }}</dd>
+
+        <dt class="col-sm-4 text-muted">Color</dt>
+        <dd class="col-sm-8">{{ car.color }}</dd>
+
+        <dt class="col-sm-4 text-muted">Mileage</dt>
+        <dd class="col-sm-8">{{ car.mileage }} km</dd>
+      </dl>
+
+      {% if car.description %}
+        <p class="mb-4">{{ car.description }}</p>
+      {% endif %}
+
+      <div class="d-flex flex-wrap gap-2">
+        {% if user.is_staff %}
+          <a href="{% url 'catalogue:car_update' car.pk %}" class="btn btn-outline-primary">Edit Vehicle</a>
+          <a href="{% url 'catalogue:car_delete' car.pk %}" class="btn btn-outline-danger">Delete Vehicle</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
