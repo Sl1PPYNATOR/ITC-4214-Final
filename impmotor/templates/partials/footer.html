@@ -41,7 +41,7 @@
             <p><a href="{% url 'accounts:profile' %}" class="text-reset text-decoration-none">Member Dashboard</a></p>
           {% endif %}
           {% if user.is_authenticated and user.is_staff %}
-            <p><a href="#" class="text-reset text-decoration-none">Management &amp; Analytics</a></p>
+            <p><a href="{% url 'staffconsole:dashboard' %}" class="text-reset text-decoration-none">Staff Console</a></p>
           {% endif %}
         </div>
 

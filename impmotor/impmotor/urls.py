@@ -26,6 +26,7 @@ urlpatterns = [
     path("accounts/", include("accounts.urls", namespace="accounts")),
     path("interactions/", include("interactions.urls", namespace="interactions")),
     path("orders/", include("orders.urls", namespace="orders")),
+    path("staff/", include("staffconsole.urls")),
 ]
 
 if settings.DEBUG:

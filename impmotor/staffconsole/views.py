@@ -1,0 +1,483 @@
+from django.shortcuts import render
+
+# Create your views here.
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import user_passes_test
+from django.db.models import Count
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+
+from catalogue.models import Brand, Car, CarView, Category, Country, SearchLog
+from .forms import (
+    BrandForm,
+    CarForm,
+    CategoryForm,
+    CountryForm,
+    StaffUserCreateForm,
+    StaffUserUpdateForm,
+)
+
+User = get_user_model()
+
+
+def is_staff_user(user):
+    return user.is_authenticated and user.is_staff
+
+
+def _get_category_map():
+    subcategories = Category.objects.filter(parent__isnull=False).values("id", "name", "parent_id")
+    mapping = {}
+    for sub in subcategories:
+        mapping.setdefault(str(sub["parent_id"]), []).append({"id": sub["id"], "name": sub["name"]})
+    return mapping
+
+
+def _get_other_category_id():
+    other_cat = Category.objects.filter(slug="other", parent__isnull=True).first()
+    return str(other_cat.pk) if other_cat else ""
+
+
+# --- VEHICLES ---
+
+
+@user_passes_test(is_staff_user)
+def vehicle_list(request):
+    vehicles = Car.objects.select_related("brand", "category", "category__parent").order_by("-created_at", "title")
+    return render(request, "staffconsole/vehicle_list.html", {"active_tab": "vehicles", "vehicles": vehicles})
+
+
+@user_passes_test(is_staff_user)
+def vehicle_create(request):
+    if request.method == "POST":
+        form = CarForm(request.POST, request.FILES)
+        if form.is_valid():
+            car = form.save()
+            messages.success(request, f'Vehicle "{car.title}" was added.')
+            if "_addanother" in request.POST:
+                return redirect("staffconsole:vehicle_create")
+            return redirect("staffconsole:vehicle_list")
+    else:
+        form = CarForm()
+
+    return render(
+        request,
+        "staffconsole/car_form.html",
+        {
+            "active_tab": "vehicles",
+            "form": form,
+            "page_title": "Add Vehicle",
+            "submit_label": "Save",
+            "show_add_another": True,
+            "cancel_url": "staffconsole:vehicle_list",
+            "category_map": _get_category_map(),
+            "other_category_id": _get_other_category_id(),
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def vehicle_update(request, pk):
+    car = get_object_or_404(Car, pk=pk)
+    if request.method == "POST":
+        form = CarForm(request.POST, request.FILES, instance=car)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Vehicle "{car.title}" was updated.')
+            return redirect("staffconsole:vehicle_list")
+    else:
+        form = CarForm(instance=car)
+
+    return render(
+        request,
+        "staffconsole/car_form.html",
+        {
+            "active_tab": "vehicles",
+            "form": form,
+            "car": car,
+            "page_title": f"Edit {car.title}",
+            "submit_label": "Update Vehicle",
+            "cancel_url": "staffconsole:vehicle_list",
+            "delete_url": "staffconsole:vehicle_delete",
+            "category_map": _get_category_map(),
+            "other_category_id": _get_other_category_id(),
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def vehicle_delete(request, pk):
+    car = get_object_or_404(Car, pk=pk)
+    if request.method == "POST":
+        title = car.title
+        car.delete()
+        messages.success(request, f'Vehicle "{title}" was deleted.')
+        return redirect("staffconsole:vehicle_list")
+
+    return render(
+        request,
+        "staffconsole/confirm_delete.html",
+        {
+            "active_tab": "vehicles",
+            "object": car,
+            "object_type": "Vehicle",
+            "cancel_url": "staffconsole:vehicle_list",
+        },
+    )
+
+
+# --- BRANDS ---
+
+
+@user_passes_test(is_staff_user)
+def brand_list(request):
+    brands = Brand.objects.select_related("country").annotate(car_count=Count("cars")).order_by("name")
+    return render(request, "staffconsole/brand_list.html", {"active_tab": "brands", "brands": brands})
+
+
+@user_passes_test(is_staff_user)
+def brand_create(request):
+    if request.method == "POST":
+        form = BrandForm(request.POST)
+        if form.is_valid():
+            brand = form.save()
+            messages.success(request, f'Brand "{brand.name}" was added.')
+            if "_addanother" in request.POST:
+                return redirect("staffconsole:brand_create")
+            return redirect("staffconsole:brand_list")
+    else:
+        form = BrandForm()
+
+    return render(
+        request,
+        "staffconsole/generic_form.html",
+        {
+            "active_tab": "brands",
+            "form": form,
+            "page_title": "Add Brand",
+            "submit_label": "Save",
+            "show_add_another": True,
+            "cancel_url": "staffconsole:brand_list",
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def brand_update(request, pk):
+    brand = get_object_or_404(Brand, pk=pk)
+    if request.method == "POST":
+        form = BrandForm(request.POST, instance=brand)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Brand "{brand.name}" was updated.')
+            return redirect("staffconsole:brand_list")
+    else:
+        form = BrandForm(instance=brand)
+
+    return render(
+        request,
+        "staffconsole/generic_form.html",
+        {
+            "active_tab": "brands",
+            "form": form,
+            "object": brand,
+            "page_title": f"Edit {brand.name}",
+            "submit_label": "Update Brand",
+            "cancel_url": "staffconsole:brand_list",
+            "delete_url": "staffconsole:brand_delete",
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def brand_delete(request, pk):
+    brand = get_object_or_404(Brand, pk=pk)
+    if request.method == "POST":
+        name = brand.name
+        brand.delete()
+        messages.success(request, f'Brand "{name}" was deleted.')
+        return redirect("staffconsole:brand_list")
+
+    return render(
+        request,
+        "staffconsole/confirm_delete.html",
+        {"active_tab": "brands", "object": brand, "object_type": "Brand", "cancel_url": "staffconsole:brand_list"},
+    )
+
+
+# --- CATEGORIES ---
+
+
+@user_passes_test(is_staff_user)
+def category_list(request):
+    categories = Category.objects.select_related("parent").annotate(car_count=Count("cars")).order_by("parent__name", "name")
+    return render(request, "staffconsole/category_list.html", {"active_tab": "categories", "categories": categories})
+
+
+@user_passes_test(is_staff_user)
+def category_create(request):
+    if request.method == "POST":
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            category = form.save()
+            messages.success(request, f'Category "{category}" was added.')
+            if "_addanother" in request.POST:
+                return redirect("staffconsole:category_create")
+            return redirect("staffconsole:category_list")
+    else:
+        form = CategoryForm()
+
+    return render(
+        request,
+        "staffconsole/generic_form.html",
+        {
+            "active_tab": "categories",
+            "form": form,
+            "page_title": "Add Category",
+            "submit_label": "Save",
+            "show_add_another": True,
+            "cancel_url": "staffconsole:category_list",
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def category_update(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+    if request.method == "POST":
+        form = CategoryForm(request.POST, instance=category)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Category "{category}" was updated.')
+            return redirect("staffconsole:category_list")
+    else:
+        form = CategoryForm(instance=category)
+
+    return render(
+        request,
+        "staffconsole/generic_form.html",
+        {
+            "active_tab": "categories",
+            "form": form,
+            "object": category,
+            "page_title": f"Edit {category}",
+            "submit_label": "Update Category",
+            "cancel_url": "staffconsole:category_list",
+            "delete_url": "staffconsole:category_delete",
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def category_delete(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+    if request.method == "POST":
+        name = str(category)
+        category.delete()
+        messages.success(request, f'Category "{name}" was deleted.')
+        return redirect("staffconsole:category_list")
+
+    return render(
+        request,
+        "staffconsole/confirm_delete.html",
+        {"active_tab": "categories", "object": category, "object_type": "Category", "cancel_url": "staffconsole:category_list"},
+    )
+
+
+# --- COUNTRIES ---
+
+
+@user_passes_test(is_staff_user)
+def country_list(request):
+    countries = Country.objects.annotate(brand_count=Count("brands")).order_by("name")
+    return render(request, "staffconsole/country_list.html", {"active_tab": "countries", "countries": countries})
+
+
+@user_passes_test(is_staff_user)
+def country_create(request):
+    if request.method == "POST":
+        form = CountryForm(request.POST)
+        if form.is_valid():
+            country = form.save()
+            messages.success(request, f'Country "{country.name}" was added.')
+            if "_addanother" in request.POST:
+                return redirect("staffconsole:country_create")
+            return redirect("staffconsole:country_list")
+    else:
+        form = CountryForm()
+
+    return render(
+        request,
+        "staffconsole/generic_form.html",
+        {
+            "active_tab": "countries",
+            "form": form,
+            "page_title": "Add Country",
+            "submit_label": "Save",
+            "show_add_another": True,
+            "cancel_url": "staffconsole:country_list",
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def country_update(request, pk):
+    country = get_object_or_404(Country, pk=pk)
+    if request.method == "POST":
+        form = CountryForm(request.POST, instance=country)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Country "{country.name}" was updated.')
+            return redirect("staffconsole:country_list")
+    else:
+        form = CountryForm(instance=country)
+
+    return render(
+        request,
+        "staffconsole/generic_form.html",
+        {
+            "active_tab": "countries",
+            "form": form,
+            "object": country,
+            "page_title": f"Edit {country.name}",
+            "submit_label": "Update Country",
+            "cancel_url": "staffconsole:country_list",
+            "delete_url": "staffconsole:country_delete",
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def country_delete(request, pk):
+    country = get_object_or_404(Country, pk=pk)
+    if request.method == "POST":
+        name = country.name
+        country.delete()
+        messages.success(request, f'Country "{name}" was deleted.')
+        return redirect("staffconsole:country_list")
+
+    return render(
+        request,
+        "staffconsole/confirm_delete.html",
+        {"active_tab": "countries", "object": country, "object_type": "Country", "cancel_url": "staffconsole:country_list"},
+    )
+
+
+# --- USERS ---
+
+
+@user_passes_test(is_staff_user)
+def user_list(request):
+    users = User.objects.order_by("-date_joined")
+    return render(request, "staffconsole/user_list.html", {"active_tab": "users", "users": users})
+
+
+@user_passes_test(is_staff_user)
+def user_create(request):
+    if request.method == "POST":
+        form = StaffUserCreateForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            messages.success(request, f'User "{user.username}" was created.')
+            if "_addanother" in request.POST:
+                return redirect("staffconsole:user_create")
+            return redirect("staffconsole:user_list")
+    else:
+        form = StaffUserCreateForm()
+
+    return render(
+        request,
+        "staffconsole/generic_form.html",
+        {
+            "active_tab": "users",
+            "form": form,
+            "page_title": "Add User",
+            "submit_label": "Save",
+            "show_add_another": True,
+            "cancel_url": "staffconsole:user_list",
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def user_update(request, pk):
+    target_user = get_object_or_404(User, pk=pk)
+    if request.method == "POST":
+        form = StaffUserUpdateForm(request.POST, instance=target_user, current_user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'User "{target_user.username}" was updated.')
+            return redirect("staffconsole:user_list")
+    else:
+        form = StaffUserUpdateForm(instance=target_user, current_user=request.user)
+
+    return render(
+        request,
+        "staffconsole/generic_form.html",
+        {
+            "active_tab": "users",
+            "form": form,
+            "object": target_user,
+            "page_title": f"Edit User: {target_user.username}",
+            "submit_label": "Update User",
+            "cancel_url": "staffconsole:user_list",
+            "delete_url": None if target_user == request.user else "staffconsole:user_delete",
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def user_delete(request, pk):
+    target_user = get_object_or_404(User, pk=pk)
+    if target_user == request.user:
+        messages.error(request, "You cannot delete your own account while logged in.")
+        return redirect("staffconsole:user_list")
+
+    if request.method == "POST":
+        username = target_user.username
+        target_user.delete()
+        messages.success(request, f'User "{username}" was deleted.')
+        return redirect("staffconsole:user_list")
+
+    return render(
+        request,
+        "staffconsole/confirm_delete.html",
+        {"active_tab": "users", "object": target_user, "object_type": "User", "cancel_url": "staffconsole:user_list"},
+    )
+
+
+# --- ANALYTICS (Requirement 10) ---
+
+
+@user_passes_test(is_staff_user)
+def analytics_dashboard(request):
+    top_viewed = (
+        Car.objects.annotate(view_count=Count("views"))
+        .select_related("brand")
+        .order_by("-view_count", "title")[:5]
+    )
+    recent_searches = SearchLog.objects.all()[:10]
+    context = {
+        "active_tab": "analytics",
+        "total_cars": Car.objects.count(),
+        "available_cars": Car.objects.filter(is_available=True).count(),
+        "total_views": CarView.objects.count(),
+        "top_viewed": top_viewed,
+        "recent_searches": recent_searches,
+    }
+    return render(request, "staffconsole/analytics_dashboard.html", context)
+
+
+@user_passes_test(is_staff_user)
+def analytics_data_api(request):
+    by_brand = list(
+        Brand.objects.annotate(car_count=Count("cars"))
+        .values("name", "car_count")
+        .order_by("-car_count", "name")
+    )
+    by_fuel = list(
+        Car.objects.values("fuel_type")
+        .annotate(count=Count("id"))
+        .order_by("-count")
+    )
+    return JsonResponse({"by_brand": by_brand, "by_fuel": by_fuel})

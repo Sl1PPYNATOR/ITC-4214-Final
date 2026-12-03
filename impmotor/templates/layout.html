@@ -16,7 +16,7 @@
 <body class="d-flex flex-column min-vh-100">
     {% include "partials/navbar.html" %}
 
-    <main class="flex-grow-1 container py-4">
+    <main class="flex-grow-1 {% block main_class %}container{% endblock %} py-4">
         {% if messages %}
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">

@@ -28,21 +28,8 @@
           </li>
 
           {% if user.is_staff %}
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle py-1 py-lg-2" href="#" id="managementDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                Management
-              </a>
-              <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="managementDropdown">
-                <li><a class="dropdown-item" href="{% url 'catalogue:car_create' %}">Add Vehicle</a></li>
-                <li><a class="dropdown-item" href="{% url 'catalogue:brand_create' %}">Add Brand</a></li>
-                <li><a class="dropdown-item" href="{% url 'catalogue:category_create' %}">Add Category</a></li>
-                <li><a class="dropdown-item" href="#">Manage Orders</a></li>
-                <li><a class="dropdown-item" href="{% url 'catalogue:analytics_dashboard' %}">Analytics Dashboard</a></li>
-                {% if user.is_superuser %}
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item" href="{% url 'admin:index' %}">Django Admin (/admin/)</a></li>
-                {% endif %}
-              </ul>
+            <li class="nav-item">
+              <a class="nav-link py-1 py-lg-2" href="{% url 'staffconsole:dashboard' %}">Staff Console</a>
             </li>
           {% endif %}
 

@@ -1,0 +1,20 @@
+.staff-mobile-sticky-bar {
+  position: sticky;
+  top: 4.25rem;
+  z-index: 25;
+  margin-bottom: 1rem;
+}
+
+.staff-mobile-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+}
+
+.staff-desktop-card {
+  top: 5rem;
+  z-index: 10;
+}

@@ -39,10 +39,12 @@ class CarAdmin(admin.ModelAdmin):
         "model_name",
         "year",
         "category",
+        "horsepower",
         "price",
         "fuel_type",
         "is_available",
     )
+    readonly_fields = ("title",)
     list_filter = ("is_available", "brand", "category", "fuel_type", "transmission")
     search_fields = ("title", "model_name", "brand__name", "description")
 

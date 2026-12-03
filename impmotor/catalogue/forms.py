@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.text import slugify
 
-from .models import Brand, Car, Category
+from .models import Brand, Car, Category, Country
 
 
 class SubcategoryChoiceField(forms.ModelChoiceField):
@@ -149,3 +149,14 @@ class CategoryForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+
+class CountryForm(forms.ModelForm):
+    class Meta:
+        model = Country
+        fields = ["name", "code"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["code"].widget.attrs.update({"placeholder": "e.g., DE, IT, JP"})
+        for field in self.fields.values():
+            field.widget.attrs.update({"class": "form-control"})

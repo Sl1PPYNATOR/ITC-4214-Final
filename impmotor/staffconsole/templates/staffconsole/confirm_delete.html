@@ -1,0 +1,15 @@
+{% extends "staffconsole/staff_layout.html" %}
+
+{% block staff_title %}Delete {{ object_type }}{% endblock %}
+
+{% block staff_body %}
+<div class="card shadow-sm border-0 p-4" style="max-width: 600px;">
+  <h1 class="h4 fw-bold text-danger mb-3">Delete {{ object_type }}</h1>
+  <p>Are you sure you want to permanently delete <strong>{{ object }}</strong>? This action cannot be undone.</p>
+  <form method="post" class="d-flex gap-2 mt-3">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url cancel_url %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

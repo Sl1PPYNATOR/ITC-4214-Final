@@ -1,0 +1,28 @@
+{% extends "staffconsole/staff_layout.html" %}
+{% block staff_title %}Countries{% endblock %}
+{% block staff_body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Countries ({{ countries|length }})</h1>
+  <a href="{% url 'staffconsole:country_create' %}" class="btn btn-primary">+ Add Country</a>
+</div>
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Country</th><th>Code</th><th>Brands</th></tr>
+      </thead>
+      <tbody>
+        {% for country in countries %}
+        <tr>
+          <td><a href="{% url 'staffconsole:country_update' country.pk %}" class="fw-semibold text-decoration-none">{{ country.name }}</a></td>
+          <td>{{ country.code|default:"—" }}</td>
+          <td>{{ country.brand_count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-center text-muted py-4">No countries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

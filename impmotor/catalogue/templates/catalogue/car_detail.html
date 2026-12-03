@@ -57,8 +57,8 @@
 
       <div class="d-flex flex-wrap gap-2">
         {% if user.is_staff %}
-          <a href="{% url 'catalogue:car_update' car.pk %}" class="btn btn-outline-primary">Edit Vehicle</a>
-          <a href="{% url 'catalogue:car_delete' car.pk %}" class="btn btn-outline-danger">Delete Vehicle</a>
+          <a href="{% url 'staffconsole:vehicle_update' car.pk %}" class="btn btn-outline-primary">Edit Vehicle</a>
+          <a href="{% url 'staffconsole:vehicle_delete' car.pk %}" class="btn btn-outline-danger">Delete Vehicle</a>
         {% endif %}
       </div>
     </div>

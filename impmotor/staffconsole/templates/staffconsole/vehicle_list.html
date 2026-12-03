@@ -1,0 +1,56 @@
+{% extends "staffconsole/staff_layout.html" %}
+
+{% block staff_title %}Vehicles{% endblock %}
+
+{% block staff_body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Vehicles ({{ vehicles|length }})</h1>
+    <small class="text-muted">Select a vehicle to edit its details or image.</small>
+  </div>
+  <a href="{% url 'staffconsole:vehicle_create' %}" class="btn btn-primary">+ Add Vehicle</a>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Vehicle</th>
+          <th>Brand</th>
+          <th>Category</th>
+          <th class="text-nowrap">Engine</th>
+          <th class="text-nowrap">HP</th>
+          <th class="text-nowrap">Price</th>
+          <th class="text-nowrap">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for car in vehicles %}
+        <tr>
+          <td>
+            <a href="{% url 'staffconsole:vehicle_update' car.pk %}" class="fw-semibold text-decoration-none">
+              {{ car.title }}
+            </a>
+          </td>
+          <td>{{ car.brand.name }}</td>
+          <td>{{ car.category|default:"—" }}</td>
+          <td class="text-nowrap">{{ car.get_engine_type_display }}</td>
+          <td class="text-nowrap">{% if car.horsepower %}{{ car.horsepower }} HP{% else %}—{% endif %}</td>
+          <td class="text-nowrap">${{ car.price|floatformat:0 }}</td>
+          <td class="text-nowrap">
+            {% if car.is_available %}
+              <span class="badge bg-success">Available</span>
+            {% else %}
+              <span class="badge bg-secondary">Sold / Unavailable</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No vehicles in the catalogue yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
