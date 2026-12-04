@@ -10,9 +10,9 @@
 {% block body %}
 <div class="row mb-5">
   <div class="col-12">
-    <h1 class="fw-bold mb-3">Contact Our Workshop</h1>
+    <h1 class="fw-bold mb-3">Contact Our Dealership</h1>
     <p class="text-muted lead mb-0">
-      Have a vehicle project in mind or need assistance with our platform?
+      Have any questions or need assistance with our platform?
     </p>
     <span class="text-primary text-uppercase fw-bold small d-block mb-1">Get In Touch</span>
   </div>
@@ -23,29 +23,39 @@
     <div class="card bg-body-secondary border-0 shadow-sm p-4 h-100">
       <h3 class="fw-bold h4 mb-3"><i class="bi bi-envelope text-primary me-2"></i>Send Us a Message</h3>
 
-      <form id="contactForm" novalidate>
+      <form id="contactForm" method="post" action="{% url 'home:contact' %}" novalidate>
+        {% csrf_token %}
+
         <div class="mb-3">
           <label for="contactName" class="form-label fw-semibold small">Your Name:</label>
-          <input type="text" class="form-control" id="contactName" maxlength="50" placeholder="Max length: 50 Characters" required>
-          <div class="invalid-feedback">Please enter your name.</div>
+          {{ form.name }}
+          <div class="invalid-feedback" data-feedback-for="name">
+            {% if form.name.errors %}{{ form.name.errors.0 }}{% else %}Please enter your name.{% endif %}
+          </div>
         </div>
 
         <div class="mb-3">
           <label for="contactEmail" class="form-label fw-semibold small">Email Address:</label>
-          <input type="email" class="form-control" id="contactEmail" maxlength="50" placeholder="Max length: 50 Characters (name@example.com)" required>
-          <div class="invalid-feedback">Please provide a valid email address.</div>
+          {{ form.email }}
+          <div class="invalid-feedback" data-feedback-for="email">
+            {% if form.email.errors %}{{ form.email.errors.0 }}{% else %}Please provide a valid email address.{% endif %}
+          </div>
         </div>
 
         <div class="mb-3">
           <label for="contactSubject" class="form-label fw-semibold small">Subject:</label>
-          <input type="text" class="form-control" id="contactSubject" maxlength="75" placeholder="Max length: 75 Characters" required>
-          <div class="invalid-feedback">Please enter a subject.</div>
+          {{ form.subject }}
+          <div class="invalid-feedback" data-feedback-for="subject">
+            {% if form.subject.errors %}{{ form.subject.errors.0 }}{% else %}Please enter a subject.{% endif %}
+          </div>
         </div>
 
         <div class="mb-4">
           <label for="contactMessage" class="form-label fw-semibold small">Message:</label>
-          <textarea class="form-control" id="contactMessage" rows="4" maxlength="650" placeholder="Max length: 650 Characters" required></textarea>
-          <div class="invalid-feedback">Please write your message.</div>
+          {{ form.message }}
+          <div class="invalid-feedback" data-feedback-for="message">
+            {% if form.message.errors %}{{ form.message.errors.0 }}{% else %}Please write your message.{% endif %}
+          </div>
         </div>
 
         <div class="d-flex justify-content-end">
@@ -62,7 +72,7 @@
       <div class="card-body p-0 h-100">
         <iframe
           width="100%"
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1183.9133516179863!2d11.55737071440734!3d48.172682751700314!2m3!1f357.1875000000004!2f23.22252652413622!3f0!3m2!1i1024!2i768!4f35!3m3!1m2!1s0x479e7680865cf475%3A0xde9a49c9837ff33!2sBMW%20Headquarters!5e1!3m2!1sen!2sgr!4v1794065053200!5m2!1sen!2sgr"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d18875.106825537117!2d23.829377239276486!3d38.001763398219744!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14a199709f059559%3A0xad1dacf4713268b2!2sAmerican%20College%20of%20Greece!5e1!3m2!1sen!2sgr!4v1796403567848!5m2!1sen!2sgr"
           height="100%"
           style="border:0; min-height: 280px;"
           allowfullscreen=""
@@ -74,7 +84,7 @@
     </div>
 
     <div class="card bg-body-secondary border-0 shadow-sm p-4 text-center">
-      <h4 class="fw-bold h5 mb-3">Connect With Our Workshop</h4>
+      <h4 class="fw-bold h5 mb-3">Socials</h4>
       <p class="text-muted small mb-3">Follow our day-to-day restoration builds and live workshop updates across our social channels.</p>
 
       <div class="d-flex justify-content-center gap-3">
@@ -111,9 +121,10 @@
         </p>
 
         <div class="p-3 bg-body-tertiary rounded border border-secondary border-opacity-25 small mb-3">
-          <p class="mb-1"><strong>Email:</strong> <span id="confEmail" class="text-muted"></span></p>
-          <p class="mb-1"><strong>Subject:</strong> <span id="confSubject" class="text-muted"></span></p>
-          <p class="mb-0"><strong>Message:</strong> <span id="confMessage" class="text-muted"></span></p>
+          <p class="mb-1 text-break"><strong>Email:</strong> <span id="confEmail"></span></p>
+          <p class="mb-1 text-break"><strong>Subject:</strong> <span id="confSubject"></span></p>
+          <p class="mb-1"><strong>Message:</strong></p>
+          <div id="confMessage" class="text-break" style="max-height: 220px; overflow-y: auto; white-space: pre-wrap;"></div>
         </div>
 
         <p class="text-muted small mb-0">Our team will review your inquiry and get back to you shortly.</p>

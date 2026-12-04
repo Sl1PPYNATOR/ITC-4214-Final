@@ -7,6 +7,8 @@ from django.contrib.auth.decorators import user_passes_test
 from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from home.models import ContactMessage
+
 
 from catalogue.models import Brand, Car, CarView, Category, Country, SearchLog
 from .forms import (
@@ -446,7 +448,7 @@ def user_delete(request, pk):
     )
 
 
-# --- ANALYTICS (Requirement 10) ---
+# --- ANALYTICS ---
 
 
 @user_passes_test(is_staff_user)
@@ -481,3 +483,73 @@ def analytics_data_api(request):
         .order_by("-count")
     )
     return JsonResponse({"by_brand": by_brand, "by_fuel": by_fuel})
+
+# --- CONTACT MESSAGES ---
+
+
+@user_passes_test(is_staff_user)
+def message_list(request):
+    status = request.GET.get("status", "all")
+    qs = ContactMessage.objects.select_related("user")
+
+    if status == "unread":
+        qs = qs.filter(is_read=False)
+    elif status == "read":
+        qs = qs.filter(is_read=True)
+
+    return render(
+        request,
+        "staffconsole/message_list.html",
+        {
+            "active_tab": "messages",
+            "inquiries": qs,
+            "status_filter": status,
+            "unread_count": ContactMessage.objects.filter(is_read=False).count(),
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def message_toggle_read(request, pk):
+    if request.method == "POST":
+        inquiry = get_object_or_404(ContactMessage, pk=pk)
+        inquiry.is_read = not inquiry.is_read
+        inquiry.save(update_fields=["is_read"])
+        state_label = "read" if inquiry.is_read else "unread"
+        messages.success(request, f'Marked message from "{inquiry.name}" as {state_label}.')
+    return redirect("staffconsole:message_list")
+
+
+@user_passes_test(is_staff_user)
+def message_delete(request, pk):
+    inquiry = get_object_or_404(ContactMessage, pk=pk)
+    if request.method == "POST":
+        inquiry.delete()
+        messages.success(request, "Contact message deleted.")
+        return redirect("staffconsole:message_list")
+    return render(
+        request,
+        "staffconsole/confirm_delete.html",
+        {
+            "active_tab": "messages",
+            "object": inquiry,
+            "page_title": f"Delete Message: {inquiry.subject}",
+            "cancel_url": "staffconsole:message_list",
+        },
+    )
+
+@user_passes_test(is_staff_user)
+def message_detail(request, pk):
+    inquiry = get_object_or_404(ContactMessage.objects.select_related("user"), pk=pk)
+    if not inquiry.is_read:
+        inquiry.is_read = True
+        inquiry.save(update_fields=["is_read"])
+
+    return render(
+        request,
+        "staffconsole/message_detail.html",
+        {
+            "active_tab": "messages",
+            "inquiry": inquiry,
+        },
+    )

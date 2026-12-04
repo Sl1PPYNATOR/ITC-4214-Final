@@ -1,6 +1,6 @@
-/*Typography And Global Styling */
+/* Typography And Global Styling */
 .text-primary {
-    color: #0066b2 !important; 
+    color: #0066b2 !important;
 }
 
 .navbar-brand {
@@ -15,16 +15,18 @@
 .hover-link {
     transition: color 0.2s ease-in-out;
 }
+
 .hover-link:hover {
     color: #0066b2 !important;
 }
+
 .navbar-nav .nav-link {
     transition: color 0.2s ease-in-out !important;
 }
 
 .navbar-nav .nav-link:hover,
 .navbar-nav .nav-link:focus {
-    color: #0066b2 !important; 
+    color: #0066b2 !important;
 }
 
 .navbar-nav .nav-link.active {
@@ -40,7 +42,7 @@ footer .text-reset:hover {
     color: #0066b2 !important;
 }
 
-/*Hero Banner And Header Elements*/
+/* Hero Banner And Header Elements */
 .hero-automotive-banner {
     background-image: url('../img/bmw-banner.jpg');
     background-size: cover;
@@ -66,40 +68,9 @@ footer .text-reset:hover {
     letter-spacing: 0.5px;
 }
 
-#navbar-placeholder {
-    display: block;
-    width: 100%;
-    min-height: 56px;
-    background-color: #212529;
-}
-
-/*Dark Mode Overrides*/
-body.dark-mode {
-    background-color: #121212 !important;
-    color: #e0e0e0 !important;
-}
-
-body.dark-mode .card,
-body.dark-mode .list-group-item,
-body.dark-mode .modal-content,
-body.dark-mode .table {
-    background-color: #1e1e1e !important;
-    color: #e0e0e0 !important;
-    border-color: #333 !important;
-}
-
-body.dark-mode .navbar-dark {
-    background-color: #03030a !important;
-}
-
-body.dark-mode footer {
-    background-color: #03030a !important;
-    color: #aaa !important;
-}
-
-/*Buttons And Cards Components*/
+/* Buttons And Cards Components */
 .card {
-    background-color: #d8d8d8a2 !important;
+    background-color: #d8d8d8a2;
 }
 
 .btn-custom-primary {
@@ -112,7 +83,7 @@ body.dark-mode footer {
     color: #ffffff !important;
 }
 
-/*Tables And Responsive Layouts*/
+/* Tables And Responsive Layouts */
 .table.align-middle.mb-0 > thead.table-dark,
 .table > thead.table-dark > tr,
 .table > thead.table-dark > tr > th {
@@ -121,13 +92,8 @@ body.dark-mode footer {
     border-color: #0066b2 !important;
 }
 
-body.dark-mode .table > thead.table-dark > tr > th {
-    background-color: #212529 !important;
-    color: #ffffff !important;
-    border-color: #0066b2 !important;
-}
-
-.table td, .table th {
+.table td,
+.table th {
     overflow-wrap: anywhere;
     word-break: break-word;
 }
@@ -136,19 +102,23 @@ body.dark-mode .table > thead.table-dark > tr > th {
     white-space: nowrap !important;
 }
 
-.truncated-desc {
-    cursor: pointer;
-}
-.truncated-desc:hover {
-    color: #0a58ca;
+.table td:last-child,
+.table th:last-child,
+.table .btn {
+    white-space: nowrap !important;
 }
 
-/* Mobile responsive card-style table*/
+.table .btn-sm {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+}
+
+/* Mobile Responsive Card-Style Table */
 @media (max-width: 767.98px) {
     .table thead {
         display: none;
     }
-    
+
     .table tr {
         display: block;
         background-color: #ffffff;
@@ -188,6 +158,64 @@ body.dark-mode .table > thead.table-dark > tr > th {
     }
 }
 
+/* Dark Mode Overrides */
+body.dark-mode {
+    background-color: #121212 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .card,
+body.dark-mode .list-group-item,
+body.dark-mode .modal-content,
+body.dark-mode .table {
+    background-color: #1e1e1e !important;
+    color: #e0e0e0 !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode .bg-light,
+body.dark-mode .bg-body-secondary,
+body.dark-mode .bg-body-tertiary,
+body.dark-mode .table-light,
+body.dark-mode .table-light > th,
+body.dark-mode .table-light > td {
+    background-color: #252525 !important;
+    color: #e0e0e0 !important;
+    border-color: #3a3a3a !important;
+}
+
+body.dark-mode .card-header.bg-light,
+body.dark-mode .list-group-item.bg-light {
+    background-color: #2a2a2a !important;
+    color: #adb5bd !important;
+}
+
+body.dark-mode .text-muted,
+body.dark-mode .text-body-secondary {
+    --bs-secondary-color: #adb5bd;
+    color: #adb5bd !important;
+}
+
+body.dark-mode .modal-content .bg-body-tertiary {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .navbar-dark {
+    background-color: #03030a !important;
+}
+
+body.dark-mode footer {
+    background-color: #03030a !important;
+    color: #adb5bd !important;
+}
+
+body.dark-mode .table > thead.table-dark > tr > th {
+    background-color: #212529 !important;
+    color: #ffffff !important;
+    border-color: #0066b2 !important;
+}
+
 body.dark-mode .table tr {
     background-color: rgba(255, 255, 255, 0.03) !important;
     box-shadow: none !important;
@@ -201,120 +229,50 @@ body.dark-mode .table td::before {
     color: #adb5bd !important;
 }
 
-.table td:last-child, 
-.table th:last-child,
-.table .btn {
-    white-space: nowrap !important;
-}
-
-.table .btn-sm {
-    padding-left: 0.4rem;
-    padding-right: 0.4rem;
-}
-
-/*Modals And Description Popups*/
-.custom-desc-modal {
-    background-color: #e9ecef;
-    color: #343a40;
-    border: 1px solid #ced4da;
-}
-
-.custom-desc-modal .modal-header {
-    border-bottom: 1px solid #dee2e6;
-}
-
-.custom-desc-modal .modal-title {
-    color: #343a40;          
-}
-
-.custom-desc-modal .btn-close {
-    filter: none; 
-}
-
-[data-bs-theme="dark"] .custom-desc-modal,
-.dark-mode .custom-desc-modal,
-body.dark-mode .custom-desc-modal {
-    background-color: #212529;
-    color: #ffffff !important;
-    border: 1px solid #495057;
-}
-
-[data-bs-theme="dark"] .custom-desc-modal .modal-title,
-.dark-mode .custom-desc-modal .modal-title,
-body.dark-mode .custom-desc-modal .modal-title {
-    color: #ffffff !important;
-}
-
-[data-bs-theme="dark"] .custom-desc-modal .modal-header,
-.dark-mode .custom-desc-modal .modal-header,
-body.dark-mode .custom-desc-modal .modal-header {
-    border-bottom: 1px solid #495057;
-}
-
-[data-bs-theme="dark"] .custom-desc-modal .btn-close,
-.dark-mode .custom-desc-modal .btn-close,
-body.dark-mode .custom-desc-modal .btn-close {
+body.dark-mode .btn-close {
     filter: invert(1) grayscale(100%) brightness(200%);
 }
 
-/*Kanban Board Layout And Cards*/
-.kanban-column {
-    background-color: #f8f9fa !important;
-    border: 1px solid #dee2e6 !important;
-    display: flex;
-    flex-direction: column;
-    min-height: 500px !important;
-    height: 100%;
-}
-
-body.dark-mode .kanban-column {
-    background-color: #1e1e1e !important;
-    border-color: #333 !important;
-}
-
-.kanban-dropzone {
-    flex: 1 1 auto;
-    min-height: 400px !important;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.task-card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-body.dark-mode .kanban-column h5 {
-    color: #f8f9fa !important;
-}
-.task-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
-}
-
-body.dark-mode .task-card {
-    background-color: #2b3035 !important;
+/* Dark table header bar */
+body.dark-mode .table thead.table-light,
+body.dark-mode .table thead.table-light > tr,
+body.dark-mode .table thead.table-light > tr > th {
+    --bs-table-bg: #252525;
+    --bs-table-color: #e0e0e0;
+    background-color: #252525 !important;
     color: #e0e0e0 !important;
-    border-color: #444 !important;
+    border-color: #3a3a3a !important;
 }
 
-.card canvas {
-    max-height: 250px !important;
+/* Dark-theme friendly tint and hover for unread rows & mobile cards */
+body.dark-mode .table tr.table-warning,
+body.dark-mode .table tr.table-warning > td,
+body.dark-mode .card.bg-warning-subtle {
+    --bs-table-bg: rgba(13, 110, 253, 0.14);
+    --bs-table-color: #e0e0e0;
+    --bs-table-hover-bg: rgba(13, 110, 253, 0.24);
+    --bs-table-hover-color: #ffffff;
+    --bs-table-accent-bg: rgba(13, 110, 253, 0.14);
+    background-color: rgba(13, 110, 253, 0.14) !important;
+    color: #e0e0e0 !important;
 }
 
-/*Activity Feed Overflow And Text Wrapping Fixes*/
-html, body {
+body.dark-mode .table-hover > tbody > tr.table-warning:hover > * {
+    --bs-table-accent-bg: rgba(13, 110, 253, 0.24) !important;
+    background-color: rgba(13, 110, 253, 0.24) !important;
+    color: #ffffff !important;
+}
+
+/* Override bg-white in dark mode (e.g., message detail card header) */
+body.dark-mode .bg-white {
+    background-color: #252525 !important;
+    color: #e0e0e0 !important;
+    border-color: #3a3a3a !important;
+}
+
+/* Global Overflow Guard */
+html,
+body {
     max-width: 100%;
     overflow-x: hidden;
-}
-
-#activityLogContainer, .activity-feed, .card {
-    max-width: 100%;
-    overflow-x: hidden;
-}
-
-.activity-item, .activity-message, .activity-item span {
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    white-space: normal;
 }

@@ -7,20 +7,21 @@ $(function () {
     const savedTheme = localStorage.getItem("theme");
     const isDark = savedTheme === "dark";
 
-    if (isDark) {
-        $("body").addClass("dark-mode");
-    }
-
-    syncDarkModeLabel(isDark);
+    applyThemeState(isDark);
     highlightCurrentPageLink();
 
     $(document).on("click", "#darkModeToggle", function () {
-        $("body").toggleClass("dark-mode");
-        const nowDark = $("body").hasClass("dark-mode");
+        const nowDark = !$("body").hasClass("dark-mode");
         localStorage.setItem("theme", nowDark ? "dark" : "light");
-        syncDarkModeLabel(nowDark);
+        applyThemeState(nowDark);
     });
 });
+
+function applyThemeState(isDark) {
+    $("body").toggleClass("dark-mode", isDark);
+    document.documentElement.setAttribute("data-bs-theme", isDark ? "dark" : "light");
+    syncDarkModeLabel(isDark);
+}
 
 function syncDarkModeLabel(isDark) {
     const $toggleBtn = $("#darkModeToggle");

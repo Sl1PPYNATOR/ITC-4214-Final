@@ -1,0 +1,55 @@
+{% extends "staffconsole/staff_layout.html" %}
+
+{% block staff_title %}{{ inquiry.subject }}{% endblock %}
+
+{% block staff_body %}
+<div class="mb-3">
+  <a href="{% url 'staffconsole:message_list' %}" class="text-decoration-none">&larr; Back to Messages</a>
+</div>
+
+<div class="card shadow-sm border-0">
+  {# Swap bg-white for bg-body-tertiary so the header adapts to dark mode #}
+  <div class="card-header bg-body-tertiary py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-1 text-break">{{ inquiry.subject }}</h1>
+      <div class="small text-muted">
+        From <strong>{{ inquiry.name }}</strong> (&lt;<a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a>&gt;)
+        {% if inquiry.user %}
+          &bull; Registered User: <a href="{% url 'staffconsole:user_update' inquiry.user.pk %}">{{ inquiry.user.username }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="small text-muted me-2">{{ inquiry.created_at|date:"M d, Y H:i" }}</span>
+      <form method="post" action="{% url 'staffconsole:message_toggle_read' inquiry.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button
+          type="submit"
+          class="btn btn-outline-secondary btn-sm"
+          title="{% if inquiry.is_read %}Mark Unread{% else %}Mark Read{% endif %}"
+          aria-label="{% if inquiry.is_read %}Mark Unread{% else %}Mark Read{% endif %}"
+        >
+          {% if inquiry.is_read %}
+            <i class="bi bi-envelope"></i>
+          {% else %}
+            <i class="bi bi-envelope-open"></i>
+          {% endif %}
+        </button>
+      </form>
+      <a
+        href="{% url 'staffconsole:message_delete' inquiry.pk %}"
+        class="btn btn-outline-danger btn-sm"
+        title="Delete"
+        aria-label="Delete"
+      >
+        <i class="bi bi-trash"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="card-body p-4">
+    <p class="mb-0 text-break" style="white-space: pre-wrap;">{{ inquiry.message }}</p>
+  </div>
+</div>
+{% endblock %}
