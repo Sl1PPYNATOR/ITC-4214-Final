@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% load static %}
 
 {% block title %}{{ car.title }} | Imperium Motoring{% endblock %}
 
@@ -7,7 +8,7 @@
   <a href="{% url 'catalogue:car_list' %}" class="text-decoration-none">&larr; Back to Catalogue</a>
 </div>
 
-<div class="card shadow-sm border-0 p-4">
+<div class="card shadow-sm border-0 p-4 mb-4">
   <div class="row g-4 align-items-start">
     <div class="col-md-5">
       {% if car.image %}
@@ -30,19 +31,39 @@
       </div>
 
       <h1 class="fw-bold mb-2">{{ car.title }}</h1>
-      <p class="text-primary fw-bold fs-3 mb-3">${{ car.price|floatformat:2 }}</p>
+      <p class="text-primary fw-bold fs-3 mb-2">${{ car.price|floatformat:2 }}</p>
+
+      <div class="d-flex flex-wrap align-items-center gap-3 small text-muted mb-3">
+        <span>
+          <i class="bi bi-star-fill text-warning me-1"></i>
+          <strong id="avgRatingDisplay">{{ avg_rating }}</strong> / 5
+          (<span id="reviewCountDisplay">{{ review_count }}</span> reviews)
+        </span>
+        <span>
+          <i class="bi bi-heart-fill text-danger me-1"></i>
+          <span id="wishlistCountDisplay">{{ wishlist_count }}</span> saves
+        </span>
+      </div>
 
       <dl class="row mb-3">
         <dt class="col-sm-4 text-muted">Model</dt>
         <dd class="col-sm-8">{{ car.model_name }} ({{ car.year }})</dd>
+
+        {% if car.horsepower %}
+          <dt class="col-sm-4 text-muted">Power</dt>
+          <dd class="col-sm-8">{{ car.horsepower }} HP</dd>
+        {% endif %}
 
         <dt class="col-sm-4 text-muted">Engine</dt>
         <dd class="col-sm-8">
           {{ car.get_engine_type_display }}{% if car.engine_displacement %} &bull; {{ car.engine_displacement }} cc{% endif %}
         </dd>
 
-        <dt class="col-sm-4 text-muted">Fuel &amp; Transmission</dt>
-        <dd class="col-sm-8">{{ car.get_fuel_type_display }} &bull; {{ car.get_transmission_display }}</dd>
+        <dt class="col-sm-4 text-muted">Fuel</dt>
+        <dd class="col-sm-8">{{ car.get_fuel_type_display }}</dd>
+
+        <dt class="col-sm-4 text-muted">Transmission</dt>
+        <dd class="col-sm-8">{{ car.get_transmission_display }}</dd>
 
         <dt class="col-sm-4 text-muted">Color</dt>
         <dd class="col-sm-8">{{ car.color }}</dd>
@@ -56,6 +77,22 @@
       {% endif %}
 
       <div class="d-flex flex-wrap gap-2">
+        {% if user.is_authenticated %}
+          <button
+            type="button"
+            id="wishlistToggleBtn"
+            data-url="{% url 'interactions:toggle_wishlist' car.pk %}"
+            class="btn {% if is_wishlisted %}btn-danger{% else %}btn-outline-danger{% endif %}"
+          >
+            <i class="bi {% if is_wishlisted %}bi-heart-fill{% else %}bi-heart{% endif %} me-1"></i>
+            <span id="wishlistBtnText">{% if is_wishlisted %}Saved in Wishlist{% else %}Add to Wishlist{% endif %}</span>
+          </button>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-danger">
+            <i class="bi bi-heart me-1"></i>Log in to Save
+          </a>
+        {% endif %}
+
         {% if user.is_staff %}
           <a href="{% url 'staffconsole:vehicle_update' car.pk %}" class="btn btn-outline-primary">Edit Vehicle</a>
           <a href="{% url 'staffconsole:vehicle_delete' car.pk %}" class="btn btn-outline-danger">Delete Vehicle</a>
@@ -64,4 +101,101 @@
     </div>
   </div>
 </div>
+
+{# Ratings & Reviews Section #}
+<div class="row g-4 mb-5">
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0 p-4 h-100">
+      <h4 class="fw-bold mb-2">Rate &amp; Review</h4>
+      {% if user.is_authenticated %}
+        <p class="text-muted small mb-3">
+          {% if user_review %}Update your rating or review below.{% else %}Share your rating and thoughts on this vehicle.{% endif %}
+        </p>
+        <div id="reviewAlert" class="alert d-none py-2 small" role="alert"></div>
+
+        <form id="reviewAjaxForm" method="post" action="{% url 'interactions:submit_review' car.pk %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="{{ review_form.rating.id_for_label }}" class="form-label">Rating</label>
+            {{ review_form.rating }}
+          </div>
+          <div class="mb-3">
+            <label for="{{ review_form.comment.id_for_label }}" class="form-label">Review (optional)</label>
+            {{ review_form.comment }}
+          </div>
+          <button type="submit" id="reviewSubmitBtn" class="btn btn-primary w-100">
+            {% if user_review %}Update Review{% else %}Submit Review{% endif %}
+          </button>
+        </form>
+      {% else %}
+        <p class="text-muted mb-3">Only signed-in members can rate or review vehicles.</p>
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-primary">
+          Log In to Rate &amp; Review
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0 p-4 h-100">
+      <h4 class="fw-bold mb-3">Customer Reviews (<span id="reviewsHeaderCount">{{ review_count }}</span>)</h4>
+      <div id="reviewsList" class="d-flex flex-column gap-3">
+        {% for rev in reviews %}
+          <div class="border rounded p-3" data-review-user="{{ rev.user.username }}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="fw-semibold">
+                {{ rev.user.username }}
+                <span class="badge bg-warning text-dark ms-1">
+                  {{ rev.rating }} / 5 <i class="bi bi-star-fill ms-1"></i>
+                </span>
+              </div>
+              <small class="text-muted">{{ rev.updated_at|date:"M d, Y H:i" }}</small>
+            </div>
+            {% if rev.comment %}
+              <p class="mb-0 small">{{ rev.comment }}</p>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p id="noReviewsPlaceholder" class="text-muted mb-0">No reviews yet. Be the first to rate this vehicle.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Recommended Vehicles #}
+{% if recommended_cars %}
+  <div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h3 class="fw-bold mb-0">Recommended For You</h3>
+        <small class="text-muted">Suggested based on browsing history, wishlist, ratings, and searches.</small>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for rec in recommended_cars %}
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 shadow-sm border-0">
+            {% if rec.image %}
+              <img src="{{ rec.image.url }}" class="card-img-top" alt="{{ rec.title }}" style="height: 165px; object-fit: cover;">
+            {% else %}
+              <div class="bg-secondary-subtle text-muted d-flex align-items-center justify-content-center" style="height: 165px;">
+                <i class="bi bi-car-front fs-2"></i>
+              </div>
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+              <span class="text-muted small">{{ rec.brand.name }} &bull; {{ rec.category.name }}</span>
+              <h6 class="fw-bold mt-1 mb-1">{{ rec.title }}</h6>
+              <p class="text-primary fw-semibold mb-3">${{ rec.price|floatformat:2 }}</p>
+              <a href="{% url 'catalogue:car_detail' rec.pk %}" class="btn btn-outline-primary btn-sm mt-auto">View Details</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<script src="{% static 'js/car_detail.js' %}" defer></script>
 {% endblock %}

@@ -69,6 +69,13 @@
       <a href="{% url 'staffconsole:analytics_dashboard' %}" class="list-group-item list-group-item-action {% if active_tab == 'analytics' %}bg-light fw-semibold{% endif %}">
         Analytics Dashboard
       </a>
+      <div class="list-group-item bg-light fw-semibold small text-uppercase text-muted">Interactions</div>
+      <a href="{% url 'staffconsole:review_list' %}" class="list-group-item list-group-item-action {% if active_tab == 'reviews' %}bg-light fw-semibold{% endif %}">
+        Reviews
+      </a>
+      <a href="{% url 'staffconsole:wishlist_list' %}" class="list-group-item list-group-item-action {% if active_tab == 'wishlists' %}bg-light fw-semibold{% endif %}">
+        Wishlists
+      </a>
     </div>
   </div>
 </div>
@@ -122,6 +129,18 @@
       </div>
 
       <div class="card-header bg-light fw-semibold small text-uppercase text-muted">
+        Interactions
+      </div>
+      <div class="list-group list-group-flush">
+        <a href="{% url 'staffconsole:review_list' %}" class="list-group-item list-group-item-action {% if active_tab == 'reviews' %}bg-light fw-semibold{% endif %}">
+          Reviews
+        </a>
+        <a href="{% url 'staffconsole:wishlist_list' %}" class="list-group-item list-group-item-action {% if active_tab == 'wishlists' %}bg-light fw-semibold{% endif %}">
+          Wishlists
+        </a>
+      </div>
+
+      <div class="card-header bg-light fw-semibold small text-uppercase text-muted">
         Reports
       </div>
       <div class="list-group list-group-flush">
@@ -129,6 +148,7 @@
           Analytics Dashboard
         </a>
       </div>
+
     </div>
   </aside>
 

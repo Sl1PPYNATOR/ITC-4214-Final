@@ -1,0 +1,49 @@
+{% extends "staffconsole/staff_layout.html" %}
+
+{% block staff_title %}Review by {{ review.user.username }} — {{ review.car.title }}{% endblock %}
+
+{% block staff_body %}
+<div class="mb-3">
+  <a href="{% url 'staffconsole:review_list' %}" class="text-decoration-none">&larr; Back to Reviews</a>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-body-tertiary py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h1 class="h4 fw-bold mb-0 text-break">{{ review.car.title }}</h1>
+        <span class="badge bg-warning text-dark">
+          {{ review.rating }} / 5 <i class="bi bi-star-fill ms-1"></i>
+        </span>
+      </div>
+      <div class="small text-muted">
+        By <strong>{{ review.user.username }}</strong>
+        {% if review.user.pk %}
+          &bull; <a href="{% url 'staffconsole:user_update' review.user.pk %}">View User</a>
+        {% endif %}
+        &bull; Vehicle: <a href="{% url 'catalogue:car_detail' review.car.pk %}">{{ review.car.title }}</a>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="small text-muted me-2">Updated {{ review.updated_at|date:"M d, Y H:i" }}</span>
+      <a
+        href="{% url 'staffconsole:review_delete' review.pk %}"
+        class="btn btn-outline-danger btn-sm"
+        title="Delete"
+        aria-label="Delete"
+      >
+        <i class="bi bi-trash me-1"></i>Delete
+      </a>
+    </div>
+  </div>
+
+  <div class="card-body p-4">
+    {% if review.comment %}
+      <p class="mb-0 text-break" style="white-space: pre-wrap;">{{ review.comment }}</p>
+    {% else %}
+      <p class="text-muted fst-italic mb-0">No written comment provided (rating only).</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

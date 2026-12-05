@@ -46,4 +46,11 @@ urlpatterns = [
     path("messages/<int:pk>/toggle-read/", views.message_toggle_read, name="message_toggle_read"),
     path("messages/<int:pk>/delete/", views.message_delete, name="message_delete"),
     path("messages/<int:pk>/", views.message_detail, name="message_detail"),
+
+    # Interactions
+    path("reviews/", views.review_list, name="review_list"),
+    path("reviews/<int:pk>/delete/", views.review_delete, name="review_delete"),
+    path("wishlists/", views.wishlist_list, name="wishlist_list"),
+    path("wishlists/<int:pk>/delete/", views.wishlist_delete, name="wishlist_delete"),
+    path("reviews/<int:pk>/", views.review_detail, name="review_detail"),
 ]

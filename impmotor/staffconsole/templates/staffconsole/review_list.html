@@ -1,0 +1,74 @@
+{% extends "staffconsole/staff_layout.html" %}
+
+{% block staff_title %}Customer Reviews{% endblock %}
+
+{% block staff_body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Customer Reviews</h1>
+    <p class="text-muted mb-0">Inspect submitted ratings and comments, or delete inappropriate entries.</p>
+  </div>
+  <form method="get" class="d-flex gap-2">
+    <select name="rating" class="form-select form-select-sm" style="width: 140px;">
+      <option value="">All Ratings</option>
+      {% for r in "54321" %}
+        <option value="{{ r }}" {% if selected_rating == r %}selected{% endif %}>{{ r }} Stars</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+  </form>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>User</th>
+          <th>Vehicle</th>
+          <th>Rating</th>
+          <th>Comment</th>
+          <th>Updated</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rev in reviews %}
+          <tr>
+            <td>{{ rev.user.username }}</td>
+            <td>
+              <a href="{% url 'catalogue:car_detail' rev.car.pk %}" class="fw-semibold text-decoration-none">
+                {{ rev.car.title }}
+              </a>
+            </td>
+            <td>
+              <span class="badge bg-warning text-dark">
+                {{ rev.rating }} / 5 <i class="bi bi-star-fill ms-1"></i>
+              </span>
+            </td>
+            <td style="max-width: 320px;">
+            {% if rev.comment %}
+                <a href="{% url 'staffconsole:review_detail' rev.pk %}" class="text-decoration-none text-reset small text-break">
+                {{ rev.comment|truncatechars:80 }}
+                </a>
+            {% else %}
+                <span class="text-muted small">—</span>
+            {% endif %}
+            </td>
+            <td class="text-muted small">{{ rev.updated_at|date:"M d, Y H:i" }}</td>
+            <td class="text-end">
+              <a href="{% url 'staffconsole:review_delete' rev.pk %}" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>Delete
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">No reviews found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

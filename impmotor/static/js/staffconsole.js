@@ -5,7 +5,7 @@ $(document).ready(function () {
       return;
     }
 
-    // no navigation if the is highlighting text to copy it
+    // no navigation if user is highlighting text to copy it
     const selection = window.getSelection();
     if (selection && selection.toString().length > 0) {
       return;

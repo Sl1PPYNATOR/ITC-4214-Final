@@ -8,6 +8,7 @@ from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from home.models import ContactMessage
+from interactions.models import CarReview, WishlistItem
 
 
 from catalogue.models import Brand, Car, CarView, Category, Country, SearchLog
@@ -551,5 +552,95 @@ def message_detail(request, pk):
         {
             "active_tab": "messages",
             "inquiry": inquiry,
+        },
+    )
+
+# --- REVIEWS & WISHLISTS (VIEW & DELETE ONLY) ---
+
+
+@user_passes_test(is_staff_user)
+def review_list(request):
+    reviews = CarReview.objects.select_related("user", "car", "car__brand").all()
+    rating_filter = request.GET.get("rating", "").strip()
+    if rating_filter.isdigit():
+        reviews = reviews.filter(rating=int(rating_filter))
+
+    return render(
+        request,
+        "staffconsole/review_list.html",
+        {
+            "active_tab": "reviews",
+            "reviews": reviews,
+            "selected_rating": rating_filter,
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def review_delete(request, pk):
+    review = get_object_or_404(CarReview, pk=pk)
+    if request.method == "POST":
+        label = f"{review.user.username}'s review on {review.car.title}"
+        review.delete()
+        messages.success(request, f'Deleted {label}.')
+        return redirect("staffconsole:review_list")
+
+    return render(
+        request,
+        "staffconsole/confirm_delete.html",
+        {
+            "active_tab": "reviews",
+            "object": review,
+            "object_type": "Review",
+            "cancel_url": "staffconsole:review_list",
+        },
+    )
+
+@user_passes_test(is_staff_user)
+def review_detail(request, pk):
+    review = get_object_or_404(
+        CarReview.objects.select_related("user", "car", "car__brand"),
+        pk=pk,
+    )
+    return render(
+        request,
+        "staffconsole/review_detail.html",
+        {
+            "active_tab": "reviews",
+            "review": review,
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def wishlist_list(request):
+    wishlist_items = WishlistItem.objects.select_related("user", "car", "car__brand").all()
+    return render(
+        request,
+        "staffconsole/wishlist_list.html",
+        {
+            "active_tab": "wishlists",
+            "wishlist_items": wishlist_items,
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def wishlist_delete(request, pk):
+    item = get_object_or_404(WishlistItem, pk=pk)
+    if request.method == "POST":
+        label = f"{item.user.username}'s wishlist item for {item.car.title}"
+        item.delete()
+        messages.success(request, f'Removed {label}.')
+        return redirect("staffconsole:wishlist_list")
+
+    return render(
+        request,
+        "staffconsole/confirm_delete.html",
+        {
+            "active_tab": "wishlists",
+            "object": item,
+            "object_type": "Wishlist Item",
+            "cancel_url": "staffconsole:wishlist_list",
         },
     )
