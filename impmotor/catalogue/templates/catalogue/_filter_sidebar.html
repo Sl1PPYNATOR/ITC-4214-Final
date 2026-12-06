@@ -1,0 +1,195 @@
+<form
+  method="get"
+  action="{% url 'catalogue:car_list' %}"
+  class="catalogue-filter-form d-flex flex-column gap-3"
+  data-subcategory-map="{{ subcategory_map_json }}"
+>
+  {% if sort_by and sort_by != 'newest' %}
+    <input type="hidden" name="sort" value="{{ sort_by }}">
+  {% endif %}
+
+  {# Availability #}
+  <div>
+    <label class="form-label fw-semibold small mb-1">Availability</label>
+    <div class="btn-group w-100 btn-group-sm" role="group" aria-label="Availability filter">
+      <input type="radio" class="btn-check" name="availability" id="{{ prefix }}avail_all" value="all" {% if selected_availability == 'all' or not selected_availability %}checked{% endif %}>
+      <label class="btn btn-outline-primary" for="{{ prefix }}avail_all">All</label>
+
+      <input type="radio" class="btn-check" name="availability" id="{{ prefix }}avail_yes" value="available" {% if selected_availability == 'available' %}checked{% endif %}>
+      <label class="btn btn-outline-primary" for="{{ prefix }}avail_yes">Available</label>
+
+      <input type="radio" class="btn-check" name="availability" id="{{ prefix }}avail_no" value="unavailable" {% if selected_availability == 'unavailable' %}checked{% endif %}>
+      <label class="btn btn-outline-primary" for="{{ prefix }}avail_no">Unavailable</label>
+    </div>
+  </div>
+
+  {# Keyword Search #}
+  <div>
+    <label for="{{ prefix }}q" class="form-label fw-semibold small mb-1">Keyword Search</label>
+    <div class="input-group input-group-sm">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input
+        type="text"
+        id="{{ prefix }}q"
+        name="q"
+        value="{{ query }}"
+        class="form-control"
+        placeholder="Title, model, description..."
+      >
+    </div>
+  </div>
+
+  {# Brand #}
+  <div>
+    <label for="{{ prefix }}brand" class="form-label fw-semibold small mb-1">Brand</label>
+    <select id="{{ prefix }}brand" name="brand" class="form-select form-select-sm">
+      <option value="">All Brands</option>
+      {% for brand in brands %}
+        <option value="{{ brand.slug }}" {% if selected_brand == brand.slug %}selected{% endif %}>{{ brand.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  {# Top-Level Category + Optional Subcategory #}
+  <div>
+    <label for="{{ prefix }}category" class="form-label fw-semibold small mb-1">Category</label>
+    <select
+      id="{{ prefix }}category"
+      name="category"
+      class="form-select form-select-sm category-parent-select"
+      data-sub-target="#{{ prefix }}subcategory"
+    >
+      <option value="">All Categories</option>
+      {% for cat in top_categories %}
+        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div>
+    <label for="{{ prefix }}subcategory" class="form-label fw-semibold small mb-1">Subcategory</label>
+    <select
+      id="{{ prefix }}subcategory"
+      name="subcategory"
+      class="form-select form-select-sm category-sub-select"
+      data-selected="{{ selected_subcategory }}"
+    >
+      <option value="">All in category</option>
+    </select>
+  </div>
+
+  {# Origin Country #}
+  <div>
+    <label for="{{ prefix }}country" class="form-label fw-semibold small mb-1">Origin Country</label>
+    <select id="{{ prefix }}country" name="country" class="form-select form-select-sm">
+      <option value="">All Countries</option>
+      {% for country in countries %}
+        <option value="{{ country.code|default:country.pk }}" {% if selected_country == country.code or selected_country == country.pk|stringformat:"s" %}selected{% endif %}>{{ country.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  {# Year Range #}
+  <div>
+    <label class="form-label fw-semibold small mb-1">Model Year</label>
+    <div class="row g-2">
+      <div class="col-6">
+        <input type="number" name="min_year" value="{{ min_year }}" min="1885" max="9999" step="1" class="form-control form-control-sm" placeholder="From">
+      </div>
+      <div class="col-6">
+        <input type="number" name="max_year" value="{{ max_year }}" min="1885" max="9999" step="1" class="form-control form-control-sm" placeholder="To">
+      </div>
+    </div>
+  </div>
+
+  {# Price Range #}
+  <div>
+    <label class="form-label fw-semibold small mb-1">Price ($)</label>
+    <div class="row g-2">
+      <div class="col-6">
+        <input type="number" name="min_price" value="{{ min_price }}" min="0" step="1" class="form-control form-control-sm" placeholder="From $">
+      </div>
+      <div class="col-6">
+        <input type="number" name="max_price" value="{{ max_price }}" min="0" step="1" class="form-control form-control-sm" placeholder="To $">
+      </div>
+    </div>
+  </div>
+
+  {# Mileage Range #}
+  <div>
+    <label class="form-label fw-semibold small mb-1">Mileage (km)</label>
+    <div class="row g-2">
+      <div class="col-6">
+        <input type="number" name="min_mileage" value="{{ min_mileage }}" min="0" step="1" class="form-control form-control-sm" placeholder="From km">
+      </div>
+      <div class="col-6">
+        <input type="number" name="max_mileage" value="{{ max_mileage }}" min="0" step="1" class="form-control form-control-sm" placeholder="To km">
+      </div>
+    </div>
+  </div>
+
+  {# Engine Displacement Range #}
+  <div>
+    <label class="form-label fw-semibold small mb-1">Engine Displacement (cc)</label>
+    <div class="row g-2">
+      <div class="col-6">
+        <input type="number" name="min_displacement" value="{{ min_displacement }}" min="50" max="15000" step="1" class="form-control form-control-sm" placeholder="From cc">
+      </div>
+      <div class="col-6">
+        <input type="number" name="max_displacement" value="{{ max_displacement }}" min="50" max="15000" step="1" class="form-control form-control-sm" placeholder="To cc">
+      </div>
+    </div>
+  </div>
+
+  {# Horsepower Range #}
+  <div>
+    <label class="form-label fw-semibold small mb-1">Power (HP)</label>
+    <div class="row g-2">
+      <div class="col-6">
+        <input type="number" name="min_hp" value="{{ min_hp }}" min="0" step="1" class="form-control form-control-sm" placeholder="From HP">
+      </div>
+      <div class="col-6">
+        <input type="number" name="max_hp" value="{{ max_hp }}" min="0" step="1" class="form-control form-control-sm" placeholder="To HP">
+      </div>
+    </div>
+  </div>
+
+  {# Engine Type #}
+  <div>
+    <label for="{{ prefix }}engine" class="form-label fw-semibold small mb-1">Engine Type</label>
+    <select id="{{ prefix }}engine" name="engine" class="form-select form-select-sm">
+      <option value="">All Engines</option>
+      {% for value, label in engine_choices %}
+        <option value="{{ value }}" {% if selected_engine == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  {# Fuel Type #}
+  <div>
+    <label for="{{ prefix }}fuel" class="form-label fw-semibold small mb-1">Fuel Type</label>
+    <select id="{{ prefix }}fuel" name="fuel" class="form-select form-select-sm">
+      <option value="">All Fuel Types</option>
+      {% for value, label in fuel_choices %}
+        <option value="{{ value }}" {% if selected_fuel == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  {# Transmission #}
+  <div>
+    <label for="{{ prefix }}transmission" class="form-label fw-semibold small mb-1">Transmission</label>
+    <select id="{{ prefix }}transmission" name="transmission" class="form-select form-select-sm">
+      <option value="">All Transmissions</option>
+      {% for value, label in transmission_choices %}
+        <option value="{{ value }}" {% if selected_transmission == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="d-grid pt-2">
+    <button type="submit" class="btn btn-primary btn-sm">
+      <i class="bi bi-funnel me-1"></i>Apply Filters
+    </button>
+  </div>
+</form>

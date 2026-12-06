@@ -3,6 +3,10 @@
 
 {% block title %}{{ car.title }} | Imperium Motoring{% endblock %}
 
+{% block extra_head %}
+<script src="{% static 'js/car_detail.js' %}" defer></script>
+{% endblock %}
+
 {% block body %}
 <div class="mb-3">
   <a href="{% url 'catalogue:car_list' %}" class="text-decoration-none">&larr; Back to Catalogue</a>
@@ -197,5 +201,5 @@
   </div>
 {% endif %}
 
-<script src="{% static 'js/car_detail.js' %}" defer></script>
+
 {% endblock %}
