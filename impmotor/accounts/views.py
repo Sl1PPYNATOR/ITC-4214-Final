@@ -2,6 +2,10 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+
+from catalogue.models import CarView, SearchLog
+from interactions.models import CarReview, WishlistItem
+from interactions.recommender import get_recommended_cars
 from .forms import ProfileUpdateForm, RegisterForm, UserEmailForm
 from .models import UserProfile
 
@@ -32,7 +36,7 @@ def profile_view(request):
             user_form.save()
             profile_form.save()
             messages.success(request, "Your profile has been updated.")
-            return redirect("accounts:profile")
+            return redirect("accounts:dashboard")
     else:
         user_form = UserEmailForm(instance=request.user)
         profile_form = ProfileUpdateForm(instance=profile)
@@ -46,3 +50,59 @@ def profile_view(request):
             "profile": profile,
         },
     )
+
+@login_required
+def dashboard_view(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+
+    # 1. User's Wishlist
+    wishlist_items = (
+        WishlistItem.objects.filter(user=request.user)
+        .select_related("car", "car__brand", "car__category")
+        .order_by("-created_at")
+    )
+
+    # 2. User's Reviews
+    user_reviews = (
+        CarReview.objects.filter(user=request.user)
+        .select_related("car", "car__brand")
+        .order_by("-updated_at")
+    )
+
+    # 3. Recently Viewed Cars (unique, preserving most recent view)
+    recent_views_qs = (
+        CarView.objects.filter(user=request.user)
+        .select_related("car", "car__brand", "car__category")
+        .order_by("-viewed_at")[:25]
+    )
+    seen_car_ids = set()
+    recent_views = []
+    for view in recent_views_qs:
+        if view.car_id not in seen_car_ids:
+            seen_car_ids.add(view.car_id)
+            recent_views.append(view)
+        if len(recent_views) >= 6:
+            break
+
+    # 4. Recent Searches
+    recent_searches = (
+        SearchLog.objects.filter(user=request.user)
+        .exclude(query="", brand_filter="")
+        .order_by("-searched_at")[:6]
+    )
+
+    # 5. Personalized Recommendations
+    recommendations = get_recommended_cars(request.user, limit=4)
+
+    context = {
+        "profile": profile,
+        "wishlist_items": wishlist_items[:6],
+        "wishlist_count": wishlist_items.count(),
+        "user_reviews": user_reviews[:5],
+        "reviews_count": user_reviews.count(),
+        "recent_views": recent_views,
+        "views_count": CarView.objects.filter(user=request.user).values("car_id").distinct().count(),
+        "recent_searches": recent_searches,
+        "recommendations": recommendations,
+    }
+    return render(request, "accounts/dashboard.html", context)

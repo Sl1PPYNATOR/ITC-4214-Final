@@ -24,7 +24,7 @@
 
         {% if user.is_authenticated %}
           <li class="nav-item">
-            <a class="nav-link py-1 py-lg-2" href="{% url 'accounts:profile' %}">Account</a>
+            <a class="nav-link py-1 py-lg-2" href="{% url 'accounts:dashboard' %}">Account</a>
           </li>
 
           {% if user.is_staff %}

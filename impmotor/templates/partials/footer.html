@@ -36,9 +36,9 @@
           <p><a href="{% url 'catalogue:car_list' %}" class="text-reset text-decoration-none">Vehicle Catalogue</a></p>
           <p><a href="{% url 'home:about' %}" class="text-reset text-decoration-none">About Us</a></p>
           <p><a href="{% url 'home:contact' %}" class="text-reset text-decoration-none">Contact</a></p>
-          <p><a href="{% url 'orders:cart_detail' %}" class="text-reset text-decoration-none">Reservation Cart</a></p>
+          <p><a href="{% url 'orders:cart_detail' %}" class="text-reset text-decoration-none">Cart</a></p>
           {% if user.is_authenticated %}
-            <p><a href="{% url 'accounts:profile' %}" class="text-reset text-decoration-none">Member Dashboard</a></p>
+            <p><a href="{% url 'accounts:dashboard' %}" class="text-reset text-decoration-none">Account Dashboard</a></p>
           {% endif %}
           {% if user.is_authenticated and user.is_staff %}
             <p><a href="{% url 'staffconsole:dashboard' %}" class="text-reset text-decoration-none">Staff Console</a></p>
