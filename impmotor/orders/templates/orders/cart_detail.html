@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+
+{% block title %}Shopping Cart | Imperium Motoring{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="fw-bold mb-0">Shopping Cart</h1>
+    <small class="text-muted">Review your selected vehicles before simulating checkout.</small>
+  </div>
+  {% if user.is_authenticated %}
+    <a href="{% url 'orders:order_list' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-receipt me-1"></i>Order History
+    </a>
+  {% endif %}
+</div>
+
+{% if cart_cars %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="list-group list-group-flush">
+          {% for car in cart_cars %}
+            <div class="list-group-item d-flex align-items-center justify-content-between gap-3 py-3">
+              <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'catalogue:car_detail' car.pk %}">
+                  {% if car.image %}
+                    <img
+                      src="{{ car.image.url }}"
+                      alt="{{ car.title }}"
+                      class="rounded"
+                      style="width: 96px; height: 64px; object-fit: cover;"
+                    >
+                  {% else %}
+                    <div
+                      class="bg-secondary-subtle text-muted rounded d-flex align-items-center justify-content-center"
+                      style="width: 96px; height: 64px;"
+                    >
+                      <i class="bi bi-car-front fs-4"></i>
+                    </div>
+                  {% endif %}
+                </a>
+                <div>
+                  <h6 class="fw-bold mb-1">
+                    <a href="{% url 'catalogue:car_detail' car.pk %}" class="text-reset text-decoration-none">
+                      {{ car.title }}
+                    </a>
+                  </h6>
+                  <small class="text-muted d-block">
+                    {{ car.brand.name }} &bull; {{ car.category.name }} &bull; {{ car.year }}
+                  </small>
+                  <span class="text-primary fw-bold">${{ car.price|floatformat:2 }}</span>
+                  {% if not car.is_available %}
+                    <span class="badge bg-danger ms-2">Unavailable</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <form method="post" action="{% url 'orders:cart_remove' car.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Remove {{ car.title }}">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-3">
+        <a href="{% url 'catalogue:car_list' %}" class="btn btn-outline-primary btn-sm">
+          &larr; Continue Browsing
+        </a>
+        <form method="post" action="{% url 'orders:cart_clear' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Clear Cart</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 p-4">
+        <h5 class="fw-bold mb-3">Order Summary</h5>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Vehicles ({{ cart_cars|length }})</span>
+          <span>${{ total_price|floatformat:2 }}</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+          <span>Total</span>
+          <span class="text-primary">${{ total_price|floatformat:2 }}</span>
+        </div>
+
+        {% if has_unavailable %}
+          <button type="button" class="btn btn-secondary w-100" disabled>
+            Remove Unavailable Vehicles First
+          </button>
+        {% elif user.is_authenticated %}
+          <a href="{% url 'orders:checkout' %}" class="btn btn-primary w-100">
+            Proceed to Checkout
+          </a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}" class="btn btn-primary w-100">
+            Log In to Checkout
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card shadow-sm border-0 p-5 text-center">
+    <i class="bi bi-cart3 display-4 text-muted mb-3"></i>
+    <h5 class="fw-bold">Your cart is empty</h5>
+    <p class="text-muted mb-4">Browse the catalogue to add vehicles to your cart.</p>
+    <div>
+      <a href="{% url 'catalogue:car_list' %}" class="btn btn-primary">Browse Catalogue</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

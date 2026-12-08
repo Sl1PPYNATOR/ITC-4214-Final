@@ -30,7 +30,14 @@ class Order(models.Model):
         max_length=254,
         validators=[MaxLengthValidator(254)],
     )
-    phone = models.CharField(max_length=25)
+    phone = models.BigIntegerField(
+        validators=[
+            MinValueValidator(
+                1000000,
+                message="Enter a valid phone number (at least 7 digits).",
+            )
+        ],
+    )
     delivery_city = models.CharField(max_length=80)
     delivery_address = models.CharField(max_length=255)
     notes = models.TextField(
@@ -57,6 +64,28 @@ class Order(models.Model):
         self.total_price = total
         self.save(update_fields=["total_price"])
         return total
+
+    def sync_car_availability(self):
+        car_ids = [
+            car_id
+            for car_id in self.items.values_list("car_id", flat=True).distinct()
+            if car_id is not None
+        ]
+        if not car_ids:
+            return
+
+        if self.status == "cancelled":
+            for car_id in car_ids:
+                still_reserved = (
+                    OrderItem.objects.filter(car_id=car_id)
+                    .exclude(order=self)
+                    .exclude(order__status="cancelled")
+                    .exists()
+                )
+                if not still_reserved:
+                    Car.objects.filter(pk=car_id).update(is_available=True)
+        else:
+            Car.objects.filter(pk__in=car_ids).update(is_available=False)
 
     def __str__(self):
         return f"Order #{self.pk} - {self.user.username} ({self.get_status_display()})"

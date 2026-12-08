@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+
+{% block title %}Checkout | Imperium Motoring{% endblock %}
+
+{% block body %}
+<div class="mb-3">
+  <a href="{% url 'orders:cart_detail' %}" class="text-decoration-none">&larr; Back to Cart</a>
+</div>
+
+<h1 class="fw-bold mb-4">Simulated Checkout</h1>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0 p-4">
+      <h5 class="fw-bold mb-3">Delivery &amp; Contact Details</h5>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+            {% for error in field.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary w-100">
+          Confirm Order (${{ total_price|floatformat:2 }})
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0 p-4">
+      <h5 class="fw-bold mb-3">Vehicles in Order</h5>
+      <ul class="list-group list-group-flush mb-3">
+        {% for car in cart_cars %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ car.title }}</div>
+              <small class="text-muted">{{ car.brand.name }} &bull; {{ car.year }}</small>
+            </div>
+            <span class="fw-bold">${{ car.price|floatformat:2 }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="d-flex justify-content-between fw-bold fs-5">
+        <span>Total</span>
+        <span class="text-primary">${{ total_price|floatformat:2 }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

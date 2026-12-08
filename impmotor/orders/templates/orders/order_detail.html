@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block title %}Order #{{ order.pk }} | Imperium Motoring{% endblock %}
+
+{% block extra_head %}
+  <script src="{% static 'js/cancel_order_modal.js' %}" defer></script>
+{% endblock %}
+
+{% block body %}
+<div class="mb-3">
+  <a href="{% url 'orders:order_list' %}" class="text-decoration-none">&larr; Back to Order History</a>
+</div>
+
+<div class="card shadow-sm border-0 p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="fw-bold mb-1">Order #{{ order.pk }}</h1>
+      <small class="text-muted">Placed on {{ order.created_at|date:"M d, Y H:i" }}</small>
+    </div>
+    <span class="badge {% if order.status == 'cancelled' %}bg-danger{% elif order.status == 'completed' %}bg-success{% else %}bg-primary{% endif %} fs-6">
+      {{ order.get_status_display }}
+    </span>
+  </div>
+
+  <dl class="row mb-4">
+    <dt class="col-sm-3 text-muted">Customer</dt>
+    <dd class="col-sm-9">{{ order.full_name }} ({{ order.email }})</dd>
+
+    <dt class="col-sm-3 text-muted">Phone</dt>
+    <dd class="col-sm-9">{{ order.phone }}</dd>
+
+    <dt class="col-sm-3 text-muted">Delivery</dt>
+    <dd class="col-sm-9">{{ order.delivery_address }}, {{ order.delivery_city }}</dd>
+
+    {% if order.notes %}
+      <dt class="col-sm-3 text-muted">Notes</dt>
+      <dd class="col-sm-9">{{ order.notes|linebreaksbr }}</dd>
+    {% endif %}
+  </dl>
+
+  <h5 class="fw-bold mb-3">Order Items</h5>
+  <div class="list-group list-group-flush mb-3">
+    {% for item in order.items.all %}
+      <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+        <div>
+          <a href="{% url 'catalogue:car_detail' item.car.pk %}" class="fw-bold text-reset text-decoration-none">
+            {{ item.car.title }}
+          </a>
+          <small class="text-muted d-block">{{ item.car.brand.name }} &bull; Qty: {{ item.quantity }}</small>
+        </div>
+        <span class="fw-bold">${{ item.subtotal|floatformat:2 }}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="d-flex justify-content-between fw-bold fs-5 border-top pt-3">
+    <span>Total</span>
+    <span class="text-primary">${{ order.total_price|floatformat:2 }}</span>
+  </div>
+  {% if order.status == "pending" or order.status == "confirmed" %}
+    <div class="mt-4 pt-3 border-top d-flex justify-content-end">
+      <button
+        type="button"
+        class="btn btn-outline-danger"
+        data-bs-toggle="modal"
+        data-bs-target="#cancelOrderModal"
+        data-cancel-url="{% url 'orders:order_cancel' order.pk %}"
+        data-order-id="{{ order.pk }}"
+      >
+        <i class="bi bi-x-circle me-1"></i>Cancel Order
+      </button>
+    </div>
+    {% endif %}
+    
+    {% include "orders/_cancel_order_modal.html" %}
+</div>
+  
+{% endblock %}
