@@ -8,9 +8,13 @@ from django.db.models import Count
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
 from home.models import ContactMessage
 from interactions.models import CarReview, WishlistItem
 from orders.models import Order
+from functools import wraps
+
 
 
 from catalogue.models import Brand, Car, CarView, Category, Country, SearchLog
@@ -25,6 +29,14 @@ from .forms import (
 
 User = get_user_model()
 
+def staff_required(view_func):
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not is_staff_user(request.user):
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped
 
 def is_staff_user(user):
     return user.is_authenticated and user.is_staff
@@ -46,13 +58,13 @@ def _get_other_category_id():
 # --- VEHICLES ---
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def vehicle_list(request):
     vehicles = Car.objects.select_related("brand", "category", "category__parent").order_by("-created_at", "title")
     return render(request, "staffconsole/vehicle_list.html", {"active_tab": "vehicles", "vehicles": vehicles})
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def vehicle_create(request):
     if request.method == "POST":
         form = CarForm(request.POST, request.FILES)
@@ -81,7 +93,7 @@ def vehicle_create(request):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def vehicle_update(request, pk):
     car = get_object_or_404(Car, pk=pk)
     if request.method == "POST":
@@ -110,7 +122,7 @@ def vehicle_update(request, pk):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def vehicle_delete(request, pk):
     car = get_object_or_404(Car, pk=pk)
     if request.method == "POST":
@@ -134,13 +146,13 @@ def vehicle_delete(request, pk):
 # --- BRANDS ---
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def brand_list(request):
     brands = Brand.objects.select_related("country").annotate(car_count=Count("cars")).order_by("name")
     return render(request, "staffconsole/brand_list.html", {"active_tab": "brands", "brands": brands})
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def brand_create(request):
     if request.method == "POST":
         form = BrandForm(request.POST)
@@ -167,7 +179,7 @@ def brand_create(request):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def brand_update(request, pk):
     brand = get_object_or_404(Brand, pk=pk)
     if request.method == "POST":
@@ -194,7 +206,7 @@ def brand_update(request, pk):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def brand_delete(request, pk):
     brand = get_object_or_404(Brand, pk=pk)
     if request.method == "POST":
@@ -213,13 +225,13 @@ def brand_delete(request, pk):
 # --- CATEGORIES ---
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def category_list(request):
     categories = Category.objects.select_related("parent").annotate(car_count=Count("cars")).order_by("parent__name", "name")
     return render(request, "staffconsole/category_list.html", {"active_tab": "categories", "categories": categories})
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def category_create(request):
     if request.method == "POST":
         form = CategoryForm(request.POST)
@@ -246,7 +258,7 @@ def category_create(request):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def category_update(request, pk):
     category = get_object_or_404(Category, pk=pk)
     if request.method == "POST":
@@ -273,7 +285,7 @@ def category_update(request, pk):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def category_delete(request, pk):
     category = get_object_or_404(Category, pk=pk)
     if request.method == "POST":
@@ -292,13 +304,13 @@ def category_delete(request, pk):
 # --- COUNTRIES ---
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def country_list(request):
     countries = Country.objects.annotate(brand_count=Count("brands")).order_by("name")
     return render(request, "staffconsole/country_list.html", {"active_tab": "countries", "countries": countries})
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def country_create(request):
     if request.method == "POST":
         form = CountryForm(request.POST)
@@ -325,7 +337,7 @@ def country_create(request):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def country_update(request, pk):
     country = get_object_or_404(Country, pk=pk)
     if request.method == "POST":
@@ -352,7 +364,7 @@ def country_update(request, pk):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def country_delete(request, pk):
     country = get_object_or_404(Country, pk=pk)
     if request.method == "POST":
@@ -371,13 +383,13 @@ def country_delete(request, pk):
 # --- USERS ---
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def user_list(request):
     users = User.objects.order_by("-date_joined")
     return render(request, "staffconsole/user_list.html", {"active_tab": "users", "users": users})
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def user_create(request):
     if request.method == "POST":
         form = StaffUserCreateForm(request.POST)
@@ -404,7 +416,7 @@ def user_create(request):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def user_update(request, pk):
     target_user = get_object_or_404(User, pk=pk)
     if request.method == "POST":
@@ -431,7 +443,7 @@ def user_update(request, pk):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def user_delete(request, pk):
     target_user = get_object_or_404(User, pk=pk)
     if target_user == request.user:
@@ -454,7 +466,7 @@ def user_delete(request, pk):
 # --- ANALYTICS ---
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def analytics_dashboard(request):
     top_viewed = (
         Car.objects.annotate(view_count=Count("views"))
@@ -473,7 +485,7 @@ def analytics_dashboard(request):
     return render(request, "staffconsole/analytics_dashboard.html", context)
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def analytics_data_api(request):
     by_brand = list(
         Brand.objects.annotate(car_count=Count("cars"))
@@ -490,7 +502,7 @@ def analytics_data_api(request):
 # --- CONTACT MESSAGES ---
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def message_list(request):
     status = request.GET.get("status", "all")
     qs = ContactMessage.objects.select_related("user")
@@ -512,7 +524,7 @@ def message_list(request):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def message_toggle_read(request, pk):
     if request.method == "POST":
         inquiry = get_object_or_404(ContactMessage, pk=pk)
@@ -523,7 +535,7 @@ def message_toggle_read(request, pk):
     return redirect("staffconsole:message_list")
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def message_delete(request, pk):
     inquiry = get_object_or_404(ContactMessage, pk=pk)
     if request.method == "POST":
@@ -541,7 +553,7 @@ def message_delete(request, pk):
         },
     )
 
-@user_passes_test(is_staff_user)
+@staff_required
 def message_detail(request, pk):
     inquiry = get_object_or_404(ContactMessage.objects.select_related("user"), pk=pk)
     if not inquiry.is_read:
@@ -560,7 +572,7 @@ def message_detail(request, pk):
 # --- REVIEWS & WISHLISTS (VIEW & DELETE ONLY) ---
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def review_list(request):
     reviews = CarReview.objects.select_related("user", "car", "car__brand").all()
     rating_filter = request.GET.get("rating", "").strip()
@@ -578,7 +590,7 @@ def review_list(request):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def review_delete(request, pk):
     review = get_object_or_404(CarReview, pk=pk)
     if request.method == "POST":
@@ -598,7 +610,7 @@ def review_delete(request, pk):
         },
     )
 
-@user_passes_test(is_staff_user)
+@staff_required
 def review_detail(request, pk):
     review = get_object_or_404(
         CarReview.objects.select_related("user", "car", "car__brand"),
@@ -614,7 +626,7 @@ def review_detail(request, pk):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def wishlist_list(request):
     wishlist_items = WishlistItem.objects.select_related("user", "car", "car__brand").all()
     return render(
@@ -627,7 +639,7 @@ def wishlist_list(request):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def wishlist_delete(request, pk):
     item = get_object_or_404(WishlistItem, pk=pk)
     if request.method == "POST":
@@ -650,7 +662,7 @@ def wishlist_delete(request, pk):
 # --- ORDERS ---
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def order_list(request):
     status = request.GET.get("status", "all").strip()
     orders = (
@@ -676,7 +688,7 @@ def order_list(request):
     )
 
 
-@user_passes_test(is_staff_user)
+@staff_required
 def order_detail(request, pk):
     order = get_object_or_404(
         Order.objects.select_related("user").prefetch_related(
