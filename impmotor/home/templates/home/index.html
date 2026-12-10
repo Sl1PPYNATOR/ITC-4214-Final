@@ -1,19 +1,46 @@
 {% extends "layout.html" %}
+{% load static %}
 
 {% block title %}Home | Imperium Motoring{% endblock %}
 
+{% block extra_head %}
+<script src="{% static 'js/carousel.js' %}" defer></script>
+{% endblock %}
+
 {% block body %}
-<section class="py-5 bg-body-tertiary rounded-3 border mb-4">
-  <div class="container py-4">
-    <h1 class="display-5 fw-bold mb-3">Imperium Motoring</h1>
-    <p class="lead text-muted mb-4">
-      Curated performance, grand touring, and collector vehicles with transparent history and tailored acquisition.
-    </p>
-    <div class="d-flex flex-wrap gap-2">
-      <a href="{% url 'catalogue:car_list' %}" class="btn btn-primary btn-lg">Explore Catalogue</a>
-      <a href="{% url 'home:about' %}" class="btn btn-outline-secondary btn-lg">About Us</a>
-      <a href="{% url 'home:contact' %}" class="btn btn-outline-secondary btn-lg">Contact Showroom</a>
+
+<section>
+  <div class="p-5 text-center bg-image hero-automotive-banner">
+    <div class="mask hero-dark-overlay">
+      <div class="d-flex justify-content-center align-items-center h-100">
+        <div class="text-white py-5">
+          <h1 class="fw-bold text-uppercase">Imperium Motoring</h1>
+          <h4 class="mb-4 fw-light text-light-gray">Your Dream One Click Away</h4>
+          <a class="btn btn-outline-light btn-lg px-4" href="{% url 'catalogue:car_list' %}" role="button">Catalogue</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
+
+<section class="py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="fw-bold text-uppercase">Welcome to our Dealership</h1>
+      <p class="text-secondary mb-0">
+        Explore our latest arrivals in the showroom, from performance icons and grand tourers to classic enthusiasts' picks, backed by transparent history, careful inspection, and a seamless buying experience.
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="home-carousel"
+    data-img1="{% if recent_cars.0 and recent_cars.0.image %}{{ recent_cars.0.image.url }}{% else %}{% static 'img/home-carousel/1.png' %}{% endif %}"
+    data-img2="{% if recent_cars.1 and recent_cars.1.image %}{{ recent_cars.1.image.url }}{% else %}{% static 'img/home-carousel/2.png' %}{% endif %}"
+    data-img3="{% if recent_cars.2 and recent_cars.2.image %}{{ recent_cars.2.image.url }}{% else %}{% static 'img/home-carousel/3.png' %}{% endif %}"
+  >
+    {% include "partials/carousel.html" %}
+  </div>
+</section>
+
 {% endblock %}

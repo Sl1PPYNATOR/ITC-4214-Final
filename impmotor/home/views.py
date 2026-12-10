@@ -2,10 +2,16 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.contrib import messages
 from .forms import ContactForm
+from catalogue.models import Car
 
 
 def index(request):
-    return render(request, "home/index.html")
+    recent_cars = list(
+    Car.objects.filter(is_available=True, image__isnull=False)
+    .exclude(image="")
+    .order_by("-created_at")[:3]
+)
+    return render(request, "home/index.html", {"recent_cars": recent_cars})
 
 
 def about(request):

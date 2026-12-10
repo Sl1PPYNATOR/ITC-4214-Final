@@ -4,8 +4,8 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    initializeCarousel("#home-carousel", "home-carousel");
-    initializeCarousel("#about-carousel", "about-carousel");
+    initializeCarousel("#home-carousel", "home-carousel-inner");
+    initializeCarousel("#about-carousel", "about-carousel-inner");
 });
 
 function initializeCarousel(containerSelector, uniqueId) {
