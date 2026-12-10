@@ -13,7 +13,11 @@
       </thead>
       <tbody>
         {% for cat in categories %}
-        <tr>
+        <tr
+          class="clickable-row"
+          data-href="{% url 'staffconsole:category_update' cat.pk %}"
+          style="cursor: pointer;"
+        >
           <td><a href="{% url 'staffconsole:category_update' cat.pk %}" class="fw-semibold text-decoration-none">{{ cat }}</a></td>
           <td>{{ cat.parent.name|default:"Top-level" }}</td>
           <td>{{ cat.car_count }}</td>

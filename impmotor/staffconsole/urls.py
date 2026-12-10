@@ -53,4 +53,8 @@ urlpatterns = [
     path("wishlists/", views.wishlist_list, name="wishlist_list"),
     path("wishlists/<int:pk>/delete/", views.wishlist_delete, name="wishlist_delete"),
     path("reviews/<int:pk>/", views.review_detail, name="review_detail"),
+
+    # Orders
+    path("orders/", views.order_list, name="order_list"),
+    path("orders/<int:pk>/", views.order_detail, name="order_detail"),
 ]

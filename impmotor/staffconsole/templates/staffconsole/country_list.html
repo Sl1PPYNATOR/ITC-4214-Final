@@ -13,7 +13,11 @@
       </thead>
       <tbody>
         {% for country in countries %}
-        <tr>
+        <tr
+          class="clickable-row"
+          data-href="{% url 'staffconsole:country_update' country.pk %}"
+          style="cursor: pointer;"
+        >
           <td><a href="{% url 'staffconsole:country_update' country.pk %}" class="fw-semibold text-decoration-none">{{ country.name }}</a></td>
           <td>{{ country.code|default:"—" }}</td>
           <td>{{ country.brand_count }}</td>

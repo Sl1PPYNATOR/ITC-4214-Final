@@ -1,0 +1,68 @@
+{# Reusable staff navigation list used by both the mobile offcanvas drawer and desktop sidebar #}
+<div class="list-group list-group-flush">
+
+  {# --- Catalogue Admin: manage inventory and lookup tables --- #}
+  <div class="list-group-item bg-light fw-semibold small text-uppercase text-muted">Catalogue Admin</div>
+
+  {# Vehicles: view/edit cars or jump straight to creating one #}
+  <div class="list-group-item d-flex justify-content-between align-items-center {% if active_tab == 'vehicles' %}active fw-semibold{% endif %}">
+    <a href="{% url 'staffconsole:vehicle_list' %}" class="text-decoration-none text-reset flex-grow-1">Vehicles</a>
+    <a href="{% url 'staffconsole:vehicle_create' %}" class="badge bg-primary text-decoration-none">+ Add</a>
+  </div>
+
+  {# Brands: view/edit car manufacturers or add a new brand #}
+  <div class="list-group-item d-flex justify-content-between align-items-center {% if active_tab == 'brands' %}active fw-semibold{% endif %}">
+    <a href="{% url 'staffconsole:brand_list' %}" class="text-decoration-none text-reset flex-grow-1">Brands</a>
+    <a href="{% url 'staffconsole:brand_create' %}" class="badge bg-primary text-decoration-none">+ Add</a>
+  </div>
+
+  {# Categories: view/edit vehicle categories/subcategories or add one #}
+  <div class="list-group-item d-flex justify-content-between align-items-center {% if active_tab == 'categories' %}active fw-semibold{% endif %}">
+    <a href="{% url 'staffconsole:category_list' %}" class="text-decoration-none text-reset flex-grow-1">Categories</a>
+    <a href="{% url 'staffconsole:category_create' %}" class="badge bg-primary text-decoration-none">+ Add</a>
+  </div>
+
+  {# Countries: view/edit brand origin countries or add one #}
+  <div class="list-group-item d-flex justify-content-between align-items-center {% if active_tab == 'countries' %}active fw-semibold{% endif %}">
+    <a href="{% url 'staffconsole:country_list' %}" class="text-decoration-none text-reset flex-grow-1">Countries</a>
+    <a href="{% url 'staffconsole:country_create' %}" class="badge bg-primary text-decoration-none">+ Add</a>
+  </div>
+
+  {# --- Accounts: manage user accounts, roles, and active status --- #}
+  <div class="list-group-item bg-light fw-semibold small text-uppercase text-muted">Accounts</div>
+  <div class="list-group-item d-flex justify-content-between align-items-center {% if active_tab == 'users' %}active fw-semibold{% endif %}">
+    <a href="{% url 'staffconsole:user_list' %}" class="text-decoration-none text-reset flex-grow-1">Users</a>
+    <a href="{% url 'staffconsole:user_create' %}" class="badge bg-primary text-decoration-none">+ Add</a>
+  </div>
+
+  {# --- Sales & Orders: review and update customer orders --- #}
+  <div class="list-group-item bg-light fw-semibold small text-uppercase text-muted">Sales &amp; Orders</div>
+  <a href="{% url 'staffconsole:order_list' %}" class="list-group-item list-group-item-action {% if active_tab == 'orders' %}active fw-semibold{% endif %}">
+    Orders
+  </a>
+
+  {# --- Inbox: read, toggle read/unread, or delete contact inquiries --- #}
+  <div class="list-group-item bg-light fw-semibold small text-uppercase text-muted">Inbox</div>
+  <a href="{% url 'staffconsole:message_list' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if active_tab == 'messages' %}active fw-semibold{% endif %}">
+    <span>Messages</span>
+    {% if unread_count %}
+      <span class="badge bg-primary rounded-pill">{{ unread_count }}</span>
+    {% endif %}
+  </a>
+
+  {# --- Interactions: moderate customer reviews and saved wishlists --- #}
+  <div class="list-group-item bg-light fw-semibold small text-uppercase text-muted">Interactions</div>
+  <a href="{% url 'staffconsole:review_list' %}" class="list-group-item list-group-item-action {% if active_tab == 'reviews' %}active fw-semibold{% endif %}">
+    Reviews
+  </a>
+  <a href="{% url 'staffconsole:wishlist_list' %}" class="list-group-item list-group-item-action {% if active_tab == 'wishlists' %}active fw-semibold{% endif %}">
+    Wishlists
+  </a>
+
+  {# --- Reports: view catalogue & engagement metrics and charts --- #}
+  <div class="list-group-item bg-light fw-semibold small text-uppercase text-muted">Reports</div>
+  <a href="{% url 'staffconsole:analytics_dashboard' %}" class="list-group-item list-group-item-action {% if active_tab == 'analytics' %}active fw-semibold{% endif %}">
+    Analytics Dashboard
+  </a>
+
+</div>

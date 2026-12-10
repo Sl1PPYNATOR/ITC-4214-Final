@@ -43,4 +43,46 @@
   </div>
 </section>
 
+<section id="features-overview" class="py-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card bg-body-secondary h-100 border-0 shadow-sm p-3">
+        <div class="card-body">
+          <div class="badge bg-primary mb-3 p-2">Curated Inventory</div>
+          <h3 class="h5 fw-bold">Handpicked Performance & Classics</h3>
+          <p class="text-secondary small mb-0">
+            Browse a diverse lineup of performance icons, grand tourers, and collector classics, each selected for driving character, condition, and style.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-body-secondary h-100 border-0 shadow-sm p-3">
+        <div class="card-body">
+          <div class="badge bg-primary mb-3 p-2">Transparency</div>
+          <h3 class="h5 fw-bold">Verified Specs & History</h3>
+          <p class="text-secondary small mb-0">
+            Every listing features clear pricing, verified mileage, full powertrain specifications, and community reviews so you can evaluate each vehicle with confidence.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-body-secondary h-100 border-0 shadow-sm p-3">
+        <div class="card-body">
+          <div class="badge bg-primary mb-3 p-2">Seamless Acquisition</div>
+          <h3 class="h5 fw-bold">Online Reservation & Order Tracking</h3>
+          <p class="text-secondary small mb-0">
+            Save favorites to your wishlist, reserve your next vehicle directly through checkout, and track your order status and delivery details from one dashboard.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="recommended-vehicles" class="py-4">
+{% include "catalogue/_recommended_cars.html" with show_view_all_link=True %}
+</section>
+
 {% endblock %}

@@ -3,8 +3,13 @@
   <div class="mb-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <div>
-        <h3 class="fw-bold mb-0">Recommended For You</h3>
-        <small class="text-muted">Suggested based on browsing history, wishlist, ratings, and searches.</small>
+        {% if request.user.is_authenticated %}
+          <h3 class="fw-bold mb-0">Recommended For You</h3>
+          <small class="text-muted">Suggested based on browsing history, wishlist, ratings, and searches.</small>
+        {% else %}
+          <h3 class="fw-bold mb-0">Top-Rated Vehicles</h3>
+          <small class="text-muted">Highest-rated available vehicles in our showroom right now.</small>
+        {% endif %}
       </div>
       {% if show_view_all_link %}
         <a href="{% url 'catalogue:car_list' %}" class="text-decoration-none small">View all &rarr;</a>

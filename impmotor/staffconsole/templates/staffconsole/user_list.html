@@ -13,7 +13,11 @@
       </thead>
       <tbody>
         {% for u in users %}
-        <tr>
+        <tr
+          class="clickable-row"
+          data-href="{% url 'staffconsole:user_update' u.pk %}"
+          style="cursor: pointer;"
+        >
           <td><a href="{% url 'staffconsole:user_update' u.pk %}" class="fw-semibold text-decoration-none">{{ u.username }}</a></td>
           <td>{{ u.email|default:"—" }}</td>
           <td>{{ u.get_full_name|default:"—" }}</td>

@@ -34,7 +34,11 @@
       </thead>
       <tbody>
         {% for rev in reviews %}
-          <tr>
+          <tr
+            class="clickable-row"
+            data-href="{% url 'staffconsole:review_detail' rev.pk %}"
+            style="cursor: pointer;"
+          >
             <td>{{ rev.user.username }}</td>
             <td>
               <a href="{% url 'catalogue:car_detail' rev.car.pk %}" class="fw-semibold text-decoration-none">
@@ -56,7 +60,7 @@
             {% endif %}
             </td>
             <td class="text-muted small">{{ rev.updated_at|date:"M d, Y H:i" }}</td>
-            <td class="text-end">
+            <td class="text-end row-actions">
               <a href="{% url 'staffconsole:review_delete' rev.pk %}" class="btn btn-sm btn-outline-danger">
                 <i class="bi bi-trash me-1"></i>Delete
               </a>

@@ -5,10 +5,12 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import user_passes_test
 from django.db.models import Count
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from home.models import ContactMessage
 from interactions.models import CarReview, WishlistItem
+from orders.models import Order
 
 
 from catalogue.models import Brand, Car, CarView, Category, Country, SearchLog
@@ -642,5 +644,69 @@ def wishlist_delete(request, pk):
             "object": item,
             "object_type": "Wishlist Item",
             "cancel_url": "staffconsole:wishlist_list",
+        },
+    )
+
+# --- ORDERS ---
+
+
+@user_passes_test(is_staff_user)
+def order_list(request):
+    status = request.GET.get("status", "all").strip()
+    orders = (
+        Order.objects.select_related("user")
+        .prefetch_related("items", "items__car", "items__car__brand")
+        .order_by("-created_at")
+    )
+    valid_statuses = {code for code, _ in Order.STATUS_CHOICES}
+    if status in valid_statuses:
+        orders = orders.filter(status=status)
+    else:
+        status = "all"
+
+    return render(
+        request,
+        "staffconsole/order_list.html",
+        {
+            "active_tab": "orders",
+            "orders": orders,
+            "status_filter": status,
+            "status_choices": Order.STATUS_CHOICES,
+        },
+    )
+
+
+@user_passes_test(is_staff_user)
+def order_detail(request, pk):
+    order = get_object_or_404(
+        Order.objects.select_related("user").prefetch_related(
+            "items", "items__car", "items__car__brand", "items__car__category"
+        ),
+        pk=pk,
+    )
+    valid_statuses = {code for code, _ in Order.STATUS_CHOICES}
+
+    if request.method == "POST":
+        new_status = request.POST.get("status", "").strip()
+        if new_status in valid_statuses:
+            with transaction.atomic():
+                order.status = new_status
+                order.save(update_fields=["status", "updated_at"])
+                order.recalculate_total()
+                order.sync_car_availability()
+            messages.success(
+                request,
+                f"Order #{order.pk} status updated to {order.get_status_display()}.",
+            )
+            return redirect("staffconsole:order_detail", pk=order.pk)
+        messages.error(request, "Invalid order status selected.")
+
+    return render(
+        request,
+        "staffconsole/order_detail.html",
+        {
+            "active_tab": "orders",
+            "order": order,
+            "status_choices": Order.STATUS_CHOICES,
         },
     )

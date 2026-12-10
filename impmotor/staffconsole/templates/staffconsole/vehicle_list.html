@@ -27,7 +27,11 @@
       </thead>
       <tbody>
         {% for car in vehicles %}
-        <tr>
+        <tr
+          class="clickable-row"
+          data-href="{% url 'staffconsole:vehicle_update' car.pk %}"
+          style="cursor: pointer;"
+        >
           <td>
             <a href="{% url 'staffconsole:vehicle_update' car.pk %}" class="fw-semibold text-decoration-none">
               {{ car.title }}

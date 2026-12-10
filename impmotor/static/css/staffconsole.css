@@ -22,3 +22,33 @@
 .clickable-row {
   cursor: pointer;
 }
+
+/* Solid blue highlight for active staff sidebar item (both <a> and <div> rows) */
+#staffSidebarOffcanvas .list-group-item.active,
+.staff-desktop-card .list-group-item.active {
+  --bs-list-group-active-bg: #0d6efd;
+  --bs-list-group-active-border-color: #0d6efd;
+  --bs-list-group-active-color: #ffffff;
+  background-color: #0d6efd !important;
+  border-color: #0d6efd !important;
+  border-left: 0 !important;
+  color: #ffffff !important;
+}
+
+#staffSidebarOffcanvas .list-group-item.list-group-item-action.active:hover,
+#staffSidebarOffcanvas .list-group-item.list-group-item-action.active:focus,
+.staff-desktop-card .list-group-item.list-group-item-action.active:hover,
+.staff-desktop-card .list-group-item.list-group-item-action.active:focus {
+  --bs-list-group-active-bg: #0b5ed7;
+  --bs-list-group-active-border-color: #0a58ca;
+  background-color: #0b5ed7 !important;
+  border-color: #0a58ca !important;
+  color: #ffffff !important;
+}
+
+/* Invert the "+ Add" badge to white with blue text inside the blue active row */
+#staffSidebarOffcanvas .list-group-item.active .badge.bg-primary,
+.staff-desktop-card .list-group-item.active .badge.bg-primary {
+  background-color: #ffffff !important;
+  color: #0d6efd !important;
+}

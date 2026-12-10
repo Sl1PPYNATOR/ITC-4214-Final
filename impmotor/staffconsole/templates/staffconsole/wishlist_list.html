@@ -23,7 +23,11 @@
       </thead>
       <tbody>
         {% for item in wishlist_items %}
-          <tr>
+          <tr
+            class="clickable-row"
+            data-href="{% url 'staffconsole:wishlist_delete' item.pk %}"
+            style="cursor: pointer;"
+          >
             <td>{{ item.user.username }}</td>
             <td>
               <a href="{% url 'catalogue:car_detail' item.car.pk %}" class="fw-semibold text-decoration-none">
@@ -31,7 +35,7 @@
               </a>
             </td>
             <td class="text-muted small">{{ item.created_at|date:"M d, Y H:i" }}</td>
-            <td class="text-end">
+            <td class="text-end row-actions">
               <a href="{% url 'staffconsole:wishlist_delete' item.pk %}" class="btn btn-sm btn-outline-danger">
                 <i class="bi bi-trash me-1"></i>Delete
               </a>
