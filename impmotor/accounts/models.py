@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -21,7 +22,16 @@ class UserProfile(models.Model):
         choices=ROLE_CHOICES,
         default="registered",
     )
-    phone = models.CharField(max_length=25, blank=True)
+    phone = models.BigIntegerField(
+        blank=True,
+        null=True,
+        validators=[
+            MinValueValidator(
+                1000000,
+                message="Enter a valid phone number (at least 7 digits).",
+            )
+        ],
+    )
     city = models.CharField(max_length=80, blank=True)
     bio = models.TextField(max_length=300, blank=True)
 
