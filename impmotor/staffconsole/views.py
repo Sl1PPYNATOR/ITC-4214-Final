@@ -3,20 +3,19 @@ from django.shortcuts import render
 # Create your views here.
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.decorators import user_passes_test
-from django.db.models import Count
+from django.db.models import Avg, Count, F, Q, Sum
+from django.db.models.functions import TruncDate
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
+from django.utils import timezone
+from functools import wraps
+from datetime import date, timedelta
+
 from home.models import ContactMessage
 from interactions.models import CarReview, WishlistItem
-from orders.models import Order
-from functools import wraps
-
-
-
+from orders.models import Order, OrderItem
 from catalogue.models import Brand, Car, CarView, Category, Country, SearchLog
 from .forms import (
     BrandForm,
@@ -465,41 +464,6 @@ def user_delete(request, pk):
     )
 
 
-# --- ANALYTICS ---
-
-
-@staff_required
-def analytics_dashboard(request):
-    top_viewed = (
-        Car.objects.annotate(view_count=Count("views"))
-        .select_related("brand")
-        .order_by("-view_count", "title")[:5]
-    )
-    recent_searches = SearchLog.objects.all()[:10]
-    context = {
-        "active_tab": "analytics",
-        "total_cars": Car.objects.count(),
-        "available_cars": Car.objects.filter(is_available=True).count(),
-        "total_views": CarView.objects.count(),
-        "top_viewed": top_viewed,
-        "recent_searches": recent_searches,
-    }
-    return render(request, "staffconsole/analytics_dashboard.html", context)
-
-
-@staff_required
-def analytics_data_api(request):
-    by_brand = list(
-        Brand.objects.annotate(car_count=Count("cars"))
-        .values("name", "car_count")
-        .order_by("-car_count", "name")
-    )
-    by_fuel = list(
-        Car.objects.values("fuel_type")
-        .annotate(count=Count("id"))
-        .order_by("-count")
-    )
-    return JsonResponse({"by_brand": by_brand, "by_fuel": by_fuel})
 
 # --- CONTACT MESSAGES ---
 
@@ -745,4 +709,240 @@ def order_delete(request, pk):
             "object_type": "Order",
             "cancel_url": "staffconsole:order_list",
         },
+    )
+
+# --- ANALYTICS ---
+
+def _parse_analytics_filters(request):
+    today = timezone.localdate()
+    default_start = today.replace(day=1)
+
+    raw_start = request.GET.get("start_date", "").strip()
+    raw_end = request.GET.get("end_date", "").strip()
+    raw_category = request.GET.get("category", "").strip()
+
+    try:
+        start_date = date.fromisoformat(raw_start) if raw_start else default_start
+    except ValueError:
+        start_date = default_start
+
+    try:
+        end_date = date.fromisoformat(raw_end) if raw_end else today
+    except ValueError:
+        end_date = today
+
+    if start_date > end_date:
+        start_date, end_date = end_date, start_date
+
+    selected_category = None
+    category_filter = Q()
+    if raw_category.isdigit():
+        selected_category = Category.objects.filter(pk=int(raw_category)).first()
+        if selected_category:
+            category_filter = Q(category=selected_category) | Q(category__parent=selected_category)
+
+    return start_date, end_date, selected_category, category_filter
+
+
+@staff_required
+def analytics_dashboard(request):
+    start_date, end_date, selected_category, _ = _parse_analytics_filters(request)
+    categories = Category.objects.select_related("parent").order_by("parent__name", "name")
+
+    context = {
+        "active_tab": "analytics",
+        "categories": categories,
+        "selected_category_id": selected_category.pk if selected_category else "",
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
+    }
+    return render(request, "staffconsole/analytics_dashboard.html", context)
+
+
+@staff_required
+def analytics_data_api(request):
+    start_date, end_date, selected_category, category_filter = _parse_analytics_filters(request)
+    tz = timezone.get_current_timezone()
+
+    # Orders & revenue within date range (completed or confirmed orders only)
+    orders_qs = Order.objects.filter(
+        created_at__date__gte=start_date,
+        created_at__date__lte=end_date,
+        status__in=["completed", "confirmed"],
+    )
+
+    if selected_category:
+        orders_qs = (
+            orders_qs.filter(items__car__isnull=False)
+            .filter(
+                Q(items__car__category=selected_category)
+                | Q(items__car__category__parent=selected_category)
+            )
+            .distinct()
+        )
+
+    order_totals = orders_qs.aggregate(
+        total_orders=Count("id", distinct=True),
+        total_revenue=Sum("total_price"),
+    )
+
+    daily_orders_qs = (
+        orders_qs.annotate(day=TruncDate("created_at", tzinfo=tz))
+        .values("day")
+        .annotate(
+            orders_count=Count("id", distinct=True),
+            revenue=Sum("total_price"),
+        )
+        .order_by("day")
+    )
+    daily_map = {
+        row["day"].isoformat(): {
+            "orders": row["orders_count"],
+            "revenue": float(row["revenue"] or 0),
+        }
+        for row in daily_orders_qs
+    }
+
+    series_labels = []
+    series_orders = []
+    series_revenue = []
+    cursor = start_date
+    while cursor <= end_date:
+        key = cursor.isoformat()
+        entry = daily_map.get(key, {"orders": 0, "revenue": 0.0})
+        series_labels.append(key)
+        series_orders.append(entry["orders"])
+        series_revenue.append(round(entry["revenue"], 2))
+        cursor += timedelta(days=1)
+
+    # Cars filtered by category (if selected) for ORM aggregations
+    cars_qs = Car.objects.select_related("brand", "category")
+    if selected_category:
+        cars_qs = cars_qs.filter(category_filter)
+
+    # Top 5 best-selling brands (by units sold and revenue in completed or confirmed orders)
+    brand_sales_filter = Q(
+        cars__order_items__order__created_at__date__gte=start_date,
+        cars__order_items__order__created_at__date__lte=end_date,
+        cars__order_items__order__status__in=["completed", "confirmed"],
+    )
+
+    if selected_category:
+        brand_sales_filter &= (
+            Q(cars__category=selected_category) | Q(cars__category__parent=selected_category)
+        )
+
+    top_selling_brands_qs = (
+        Brand.objects.select_related("country")
+        .annotate(
+            units_sold=Sum("cars__order_items__quantity", filter=brand_sales_filter),
+            sales_revenue=Sum(
+                F("cars__order_items__quantity") * F("cars__order_items__unit_price"),
+                filter=brand_sales_filter,
+            ),
+        )
+        .filter(units_sold__gt=0)
+        .order_by("-units_sold", "-sales_revenue", "name")[:5]
+    )
+    top_selling_brands = [
+        {
+            "id": brand.pk,
+            "name": brand.name,
+            "country": brand.country.name if brand.country else "",
+            "units_sold": int(brand.units_sold or 0),
+            "revenue": float(brand.sales_revenue or 0),
+        }
+        for brand in top_selling_brands_qs
+    ]
+
+    # Top 5 highest-rated items (average review rating)
+    top_rated_qs = (
+        cars_qs.annotate(
+            avg_rating=Avg("reviews__rating"),
+            review_count=Count("reviews"),
+        )
+        .filter(review_count__gt=0)
+        .order_by("-avg_rating", "-review_count", "title")[:5]
+    )
+    top_rated = [
+        {
+            "id": car.pk,
+            "title": car.title,
+            "brand": car.brand.name,
+            "avg_rating": round(float(car.avg_rating or 0), 2),
+            "review_count": car.review_count,
+        }
+        for car in top_rated_qs
+    ]
+
+    # Items with no views or no sales (within selected category & date range)
+    zero_engagement_qs = (
+        cars_qs.annotate(
+            period_views=Count(
+                "views",
+                filter=Q(
+                    views__viewed_at__date__gte=start_date,
+                    views__viewed_at__date__lte=end_date,
+                ),
+            ),
+            period_sales=Count(
+                "order_items",
+                filter=Q(
+                    order_items__order__created_at__date__gte=start_date,
+                    order_items__order__created_at__date__lte=end_date,
+                    order_items__order__status__in=["completed", "confirmed"],
+                ),
+            ),
+        )
+        .filter(Q(period_views=0) | Q(period_sales=0))
+        .order_by("title")[:10]
+    )
+    zero_engagement = [
+        {
+            "id": car.pk,
+            "title": car.title,
+            "brand": car.brand.name,
+            "views": car.period_views,
+            "orders": car.period_sales,
+        }
+        for car in zero_engagement_qs
+    ]
+
+    # New user registrations over time within date range
+    registrations_qs = (
+        User.objects.filter(
+            date_joined__date__gte=start_date,
+            date_joined__date__lte=end_date,
+        )
+        .annotate(day=TruncDate("date_joined", tzinfo=tz))
+        .values("day")
+        .annotate(count=Count("id"))
+        .order_by("day")
+    )
+    reg_map = {row["day"].isoformat(): row["count"] for row in registrations_qs}
+    reg_counts = [reg_map.get(lbl, 0) for lbl in series_labels]
+
+    return JsonResponse(
+        {
+            "filters": {
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat(),
+                "category_id": selected_category.pk if selected_category else None,
+                "category_name": str(selected_category) if selected_category else "All Categories",
+            },
+            "summary": {
+                "total_orders": int(order_totals["total_orders"] or 0),
+                "total_revenue": round(float(order_totals["total_revenue"] or 0), 2),
+                "new_users": int(sum(reg_counts)),
+            },
+            "timeseries": {
+                "labels": series_labels,
+                "orders": series_orders,
+                "revenue": series_revenue,
+                "new_users": reg_counts,
+            },
+            "top_selling_brands": top_selling_brands,
+            "top_rated": top_rated,
+            "zero_engagement": zero_engagement,
+        }
     )

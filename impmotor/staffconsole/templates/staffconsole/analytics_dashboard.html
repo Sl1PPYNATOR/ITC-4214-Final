@@ -1,0 +1,160 @@
+{% extends "staffconsole/staff_layout.html" %}
+{% load static %}
+
+{% block staff_title %}Analytics Dashboard{% endblock %}
+
+{% block staff_extra_head %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <script src="{% static 'js/analytics_dashboard.js' %}" defer></script>
+{% endblock %}
+
+{% block staff_body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Analytics Dashboard</h1>
+    <p class="text-muted mb-0">Aggregated order, revenue, engagement, and user registration metrics.</p>
+  </div>
+</div>
+
+{# Date Range & Category Filter Bar #}
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <form id="analyticsFilterForm" data-api-url="{% url 'staffconsole:analytics_data_api' %}" class="row g-3 align-items-end">
+      <div class="col-sm-6 col-md-3">
+        <label for="id_start_date" class="form-label small fw-semibold">Start Date</label>
+        <input type="date" id="id_start_date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <label for="id_end_date" class="form-label small fw-semibold">End Date</label>
+        <input type="date" id="id_end_date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-sm-8 col-md-4">
+        <label for="id_category" class="form-label small fw-semibold">Category</label>
+        <select id="id_category" name="category" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.pk }}" {% if selected_category_id == cat.pk %}selected{% endif %}>
+              {{ cat }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-4 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Apply</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# Summary KPI Cards #}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="text-muted small">Total Orders</div>
+        <div id="kpiOrders" class="fs-3 fw-bold">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="text-muted small">Total Revenue</div>
+        <div id="kpiRevenue" class="fs-3 fw-bold text-primary">$0.00</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="text-muted small">New User Registrations</div>
+        <div id="kpiUsers" class="fs-3 fw-bold">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Charts Row #}
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-body-tertiary fw-semibold">Orders &amp; Revenue Over Time</div>
+      <div class="card-body">
+        <canvas id="ordersRevenueChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-body-tertiary fw-semibold">New User Registrations</div>
+      <div class="card-body">
+        <canvas id="registrationsChart" height="145"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Rankings & Zero-Engagement Tables #}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-body-tertiary fw-semibold">Top 5 Best-Selling Brands</div>
+      <div class="card-body p-0">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th class="text-end">Vehicles Sold</th>
+              <th class="text-end">Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="topSellingBody">
+            <tr><td colspan="3" class="text-center text-muted py-3">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-body-tertiary fw-semibold">Top 5 Highest-Rated Vehicles</div>
+      <div class="card-body p-0">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Vehicle</th>
+              <th class="text-end">Avg Rating</th>
+              <th class="text-end">Reviews</th>
+            </tr>
+          </thead>
+          <tbody id="topRatedBody">
+            <tr><td colspan="3" class="text-center text-muted py-3">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-body-tertiary fw-semibold">Vehicles with No Views or No Orders (In Selected Period)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Vehicle</th>
+              <th>Brand</th>
+              <th class="text-end">Views</th>
+              <th class="text-end">Orders</th>
+            </tr>
+          </thead>
+          <tbody id="zeroEngagementBody">
+            <tr><td colspan="4" class="text-center text-muted py-3">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
