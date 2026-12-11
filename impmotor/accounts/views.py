@@ -6,8 +6,10 @@ from django.shortcuts import redirect, render
 from catalogue.models import CarView, SearchLog
 from interactions.models import CarReview, WishlistItem
 from interactions.recommender import get_recommended_cars
+from orders.models import Order
 from .forms import ProfileUpdateForm, RegisterForm, UserEmailForm
 from .models import UserProfile
+
 
 def register_view(request):
     if request.user.is_authenticated:
@@ -24,6 +26,7 @@ def register_view(request):
         form = RegisterForm()
 
     return render(request, "accounts/register.html", {"form": form})
+
 
 @login_required
 def profile_view(request):
@@ -50,6 +53,7 @@ def profile_view(request):
             "profile": profile,
         },
     )
+
 
 @login_required
 def dashboard_view(request):
@@ -94,6 +98,16 @@ def dashboard_view(request):
     # 5. Personalized Recommendations
     recommendations = get_recommended_cars(request.user, limit=4)
 
+# 6. Order Counts (Active = pending + confirmed; History = completed + cancelled)
+    active_orders_count = Order.objects.filter(
+        user=request.user,
+        status__in=["pending", "confirmed"],
+    ).count()
+    history_orders_count = Order.objects.filter(
+        user=request.user,
+        status__in=["completed", "cancelled"],
+    ).count()
+
     context = {
         "profile": profile,
         "wishlist_items": wishlist_items[:6],
@@ -104,5 +118,7 @@ def dashboard_view(request):
         "views_count": CarView.objects.filter(user=request.user).values("car_id").distinct().count(),
         "recent_searches": recent_searches,
         "recommendations": recommendations,
+        "active_orders_count": active_orders_count,
+        "history_orders_count": history_orders_count,
     }
     return render(request, "accounts/dashboard.html", context)

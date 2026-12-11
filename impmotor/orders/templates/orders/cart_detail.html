@@ -9,7 +9,7 @@
     <small class="text-muted">Review your selected vehicles before simulating checkout.</small>
   </div>
   {% if user.is_authenticated %}
-    <a href="{% url 'orders:order_list' %}" class="btn btn-outline-secondary btn-sm">
+    <a href="{% url 'orders:order_list' %}?tab=history" class="btn btn-outline-secondary btn-sm">
       <i class="bi bi-receipt me-1"></i>Order History
     </a>
   {% endif %}

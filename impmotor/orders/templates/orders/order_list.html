@@ -1,15 +1,54 @@
 {% extends "layout.html" %}
 
-{% block title %}Order History | Imperium Motoring{% endblock %}
+{% block title %}{{ page_heading|default:"Order History" }} | Imperium Motoring{% endblock %}
 
 {% block body %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
-    <h1 class="fw-bold mb-0">{% if is_staff_view %}All Orders{% else %}My Orders{% endif %}</h1>
-    <small class="text-muted">View your saved orders and purchased vehicles.</small>
+    <h1 class="fw-bold mb-0">{% if is_staff_view %}All Orders{% else %}{{ page_heading|default:"My Orders" }}{% endif %}</h1>
+    <small class="text-muted">{{ page_subtitle|default:"View your saved orders and purchased vehicles." }}</small>
   </div>
   <a href="{% url 'catalogue:car_list' %}" class="btn btn-outline-primary btn-sm">Browse Catalogue</a>
 </div>
+
+{% if not is_staff_view %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <ul class="nav nav-pills gap-2">
+      <li class="nav-item">
+        <a class="nav-link {% if tab == 'active' %}active{% endif %}" href="{% url 'orders:order_list' %}?tab=active">
+          Active Orders
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if tab == 'history' %}active{% endif %}" href="{% url 'orders:order_list' %}?tab=history">
+          Order History
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if tab == 'all' %}active{% endif %}" href="{% url 'orders:order_list' %}">
+          All Orders
+        </a>
+      </li>
+    </ul>
+
+    {% if tab == 'history' %}
+      <form method="get" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="tab" value="history">
+        <label for="historyStatusSelect" class="small text-muted text-nowrap mb-0">Filter:</label>
+        <select
+          id="historyStatusSelect"
+          name="history_status"
+          class="form-select form-select-sm"
+          onchange="this.form.submit()"
+        >
+          <option value="all" {% if history_status == 'all' %}selected{% endif %}>All History</option>
+          <option value="completed" {% if history_status == 'completed' %}selected{% endif %}>Completed</option>
+          <option value="cancelled" {% if history_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+        </select>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
 
 {% if orders %}
   <div class="d-flex flex-column gap-3">
@@ -52,8 +91,8 @@
 {% else %}
   <div class="card shadow-sm border-0 p-5 text-center">
     <i class="bi bi-receipt display-4 text-muted mb-3"></i>
-    <h5 class="fw-bold">No orders yet</h5>
-    <p class="text-muted mb-4">Once you check out a vehicle from your cart, your order history will appear here.</p>
+    <h5 class="fw-bold">No matching orders found</h5>
+    <p class="text-muted mb-4">Once you place or update orders, they will appear here.</p>
     <div>
       <a href="{% url 'catalogue:car_list' %}" class="btn btn-primary">Explore Vehicles</a>
     </div>

@@ -724,3 +724,25 @@ def order_detail(request, pk):
             "status_choices": Order.STATUS_CHOICES,
         },
     )
+
+@staff_required
+def order_delete(request, pk):
+    order = get_object_or_404(Order, pk=pk)
+    if request.method == "POST":
+        order_label = f"Order #{order.pk}"
+        with transaction.atomic():
+            order.status = "cancelled"
+            order.sync_car_availability()
+            order.delete()
+        messages.success(request, f"{order_label} has been permanently deleted.")
+        return redirect("staffconsole:order_list")
+
+    return render(
+        request,
+        "staffconsole/confirm_delete.html",
+        {
+            "object": f"Order #{order.pk} ({order.user.username})",
+            "object_type": "Order",
+            "cancel_url": "staffconsole:order_list",
+        },
+    )

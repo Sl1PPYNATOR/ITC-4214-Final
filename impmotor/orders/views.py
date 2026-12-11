@@ -47,6 +47,49 @@ def cart_detail(request):
     )
 
 
+@login_required
+def order_list(request):
+    tab = request.GET.get("tab", "all")
+    history_status = request.GET.get("history_status", "all")
+
+    qs = (
+        Order.objects.filter(user=request.user)
+        .prefetch_related("items", "items__car", "items__car__brand")
+        .order_by("-created_at")
+    )
+
+    if tab == "active":
+        orders = qs.filter(status__in=["pending", "confirmed"])
+        page_heading = "Active Orders"
+        page_subtitle = "Orders currently pending review or confirmed for processing."
+    elif tab == "history":
+        if history_status == "completed":
+            orders = qs.filter(status="completed")
+        elif history_status == "cancelled":
+            orders = qs.filter(status="cancelled")
+        else:
+            orders = qs.filter(status__in=["completed", "cancelled"])
+        page_heading = "Order History"
+        page_subtitle = "Completed and cancelled orders."
+    else:
+        tab = "all"
+        orders = qs
+        page_heading = "My Orders"
+        page_subtitle = "View your saved orders and purchased vehicles."
+
+    return render(
+        request,
+        "orders/order_list.html",
+        {
+            "orders": orders,
+            "tab": tab,
+            "history_status": history_status,
+            "page_heading": page_heading,
+            "page_subtitle": page_subtitle,
+        },
+    )
+
+
 @require_POST
 def cart_add(request, car_pk):
     car = get_object_or_404(Car, pk=car_pk)
@@ -133,7 +176,7 @@ def checkout_view(request):
 
                 order = form.save(commit=False)
                 order.user = request.user
-                order.status = "confirmed"
+                order.status = "pending"
                 order.save()
 
                 for car in locked_cars:
@@ -148,7 +191,10 @@ def checkout_view(request):
                 Car.objects.filter(pk__in=[c.pk for c in locked_cars]).update(is_available=False)
                 _save_cart_ids(request.session, [])
 
-            messages.success(request, f"Order #{order.pk} confirmed! Your simulated purchase has been saved.")
+            messages.success(
+                request,
+                f"Order #{order.pk} submitted and marked as Pending! A staff member will review and confirm your order.",
+            )
             return redirect("orders:order_detail", pk=order.pk)
     else:
         initial_name = request.user.get_full_name() or request.user.username
@@ -173,12 +219,6 @@ def checkout_view(request):
 
 
 @login_required
-def order_list(request):
-    orders = Order.objects.filter(user=request.user).prefetch_related("items", "items__car", "items__car__brand")
-    return render(request, "orders/order_list.html", {"orders": orders})
-
-
-@login_required
 def order_detail(request, pk):
     order = get_object_or_404(
         Order.objects.prefetch_related("items", "items__car", "items__car__brand", "items__car__category"),
@@ -194,6 +234,7 @@ def manage_orders(request):
         return redirect("orders:order_list")
     orders = Order.objects.select_related("user").prefetch_related("items", "items__car")[:50]
     return render(request, "orders/order_list.html", {"orders": orders, "is_staff_view": True})
+
 
 @login_required
 @require_POST

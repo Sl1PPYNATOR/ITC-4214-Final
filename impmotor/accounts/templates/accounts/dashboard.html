@@ -6,32 +6,44 @@
 <div class="py-4">
   {# Header & Quick Profile Actions #}
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-  <div>
-    <div class="d-flex align-items-center gap-2 mb-1">
-      <h1 class="fw-bold mb-0">Welcome back, {{ user.username }}</h1>
-    </div>
-    <p class="text-muted mb-0">
-      {% if profile.city %}<i class="bi bi-geo-alt me-1"></i>{{ profile.city }} &bull; {% endif %}
-      {{ user.email }}
-    </p>
-    {% if profile.bio %}
-      <p class="text-body-secondary small mt-2 mb-0" style="max-width: 65ch;">
-        {{ profile.bio }}
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h1 class="fw-bold mb-0">Welcome back, {{ user.username }}</h1>
+      </div>
+      <p class="text-muted mb-0">
+        {% if profile.city %}<i class="bi bi-geo-alt me-1"></i>{{ profile.city }} &bull; {% endif %}
+        {{ user.email }}
       </p>
-    {% endif %}
-  </div>
+      {% if profile.bio %}
+        <p class="text-body-secondary small mt-2 mb-0" style="max-width: 65ch;">
+          {{ profile.bio }}
+        </p>
+      {% endif %}
+    </div>
 
     <div class="d-flex flex-wrap gap-2 flex-shrink-0 ms-auto">
-        <a
+      <a href="{% url 'orders:order_list' %}?tab=active" class="btn btn-outline-primary">
+        <i class="bi bi-hourglass-split me-1"></i>Active Orders
+        {% if active_orders_count %}
+          <span class="badge text-bg-primary ms-1">{{ active_orders_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{% url 'orders:order_list' %}?tab=history" class="btn btn-outline-secondary">
+        <i class="bi bi-receipt me-1"></i>Order History
+        {% if completed_orders_count %}
+          <span class="badge text-bg-secondary ms-1">{{ completed_orders_count }}</span>
+        {% endif %}
+      </a>
+      <a
         href="{% url 'accounts:profile' %}"
         class="btn btn-primary"
         aria-label="Edit Profile"
         title="Edit Profile"
-        >
+      >
         <i class="bi bi-person-gear"></i>
-        </a>
+      </a>
     </div>
-</div>
+  </div>
 
   {# Activity Summary Cards #}
   <div class="row g-3 mb-4">
@@ -73,10 +85,8 @@
   </div>
 
   {% include "catalogue/_recommended_cars.html" with recommended_cars=recommendations show_view_all_link=True %}
-  
-</div>
 
-  <div class="row g-4">
+  <div class="row g-4 mt-1">
     {# Left Column: Saved Wishlist + Recently Viewed #}
     <div class="col-lg-7 d-flex flex-column gap-4">
       {# Wishlist Section #}
