@@ -419,6 +419,8 @@ def user_create(request):
 @staff_required
 def user_update(request, pk):
     target_user = get_object_or_404(User, pk=pk)
+    if target_user.is_superuser and not request.user.is_superuser:
+        raise PermissionDenied
     if request.method == "POST":
         form = StaffUserUpdateForm(request.POST, instance=target_user, current_user=request.user)
         if form.is_valid():

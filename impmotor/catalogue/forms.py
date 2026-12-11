@@ -93,7 +93,7 @@ class CarForm(forms.ModelForm):
 class BrandForm(forms.ModelForm):
     class Meta:
         model = Brand
-        fields = ["name", "country"]  # include any other fields you use on Brand
+        fields = ["name", "country"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

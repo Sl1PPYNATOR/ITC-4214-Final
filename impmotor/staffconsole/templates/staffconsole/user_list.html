@@ -9,31 +9,40 @@
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
       <thead class="table-light">
-        <tr><th>Username</th><th>Email</th><th>Name</th><th>Role</th><th>Status</th></tr>
+        <tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th></tr>
       </thead>
       <tbody>
         {% for u in users %}
+        {% with can_edit_u=request.user.is_superuser|yesno:"True,False" %}
         <tr
-          class="clickable-row"
-          data-href="{% url 'staffconsole:user_update' u.pk %}"
-          style="cursor: pointer;"
+          {% if not u.is_superuser or request.user.is_superuser %}
+            class="clickable-row"
+            data-href="{% url 'staffconsole:user_update' u.pk %}"
+            style="cursor: pointer;"
+          {% endif %}
         >
-          <td><a href="{% url 'staffconsole:user_update' u.pk %}" class="fw-semibold text-decoration-none">{{ u.username }}</a></td>
+          <td>
+            {% if not u.is_superuser or request.user.is_superuser %}
+              <a href="{% url 'staffconsole:user_update' u.pk %}" class="fw-semibold text-decoration-none">{{ u.username }}</a>
+            {% else %}
+              <span class="fw-semibold">{{ u.username }}</span>
+            {% endif %}
+          </td>
           <td>{{ u.email|default:"—" }}</td>
-          <td>{{ u.get_full_name|default:"—" }}</td>
           <td>
             {% if u.is_superuser %}
                 <span class="badge bg-danger">Superuser</span>
             {% elif u.is_staff %}
-                <span class="badge bg-dark">Staff</span>
+                <span class="badge bg-primary">Staff</span>
             {% else %}
                 <span class="badge bg-light text-dark border">Customer</span>
             {% endif %}
-            </td>
+          </td>
           <td>{% if u.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
         </tr>
+        {% endwith %}
         {% empty %}
-        <tr><td colspan="5" class="text-center text-muted py-4">No users found.</td></tr>
+        <tr><td colspan="4" class="text-center text-muted py-4">No users found.</td></tr>
         {% endfor %}
       </tbody>
     </table>

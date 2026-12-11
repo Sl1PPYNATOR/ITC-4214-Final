@@ -23,11 +23,7 @@
       </thead>
       <tbody>
         {% for item in wishlist_items %}
-          <tr
-            class="clickable-row"
-            data-href="{% url 'staffconsole:wishlist_delete' item.pk %}"
-            style="cursor: pointer;"
-          >
+          <tr>
             <td>{{ item.user.username }}</td>
             <td>
               <a href="{% url 'catalogue:car_detail' item.car.pk %}" class="fw-semibold text-decoration-none">
@@ -50,4 +46,4 @@
     </table>
   </div>
 </div>
-{% endblock %}
+{% endblock %}s
