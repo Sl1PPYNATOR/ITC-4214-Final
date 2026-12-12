@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
@@ -7,7 +7,12 @@ from catalogue.models import CarView, SearchLog
 from interactions.models import CarReview, WishlistItem
 from interactions.recommender import get_recommended_cars
 from orders.models import Order
-from .forms import ProfileUpdateForm, RegisterForm, UserEmailForm
+from .forms import (
+    ProfileUpdateForm,
+    RegisterForm,
+    StyledPasswordChangeForm,
+    UserEmailForm,
+)
 from .models import UserProfile
 
 
@@ -31,22 +36,30 @@ def register_view(request):
 
 @login_required
 def profile_view(request):
-    """Allow the logged-in user to view and update their email and profile details."""
-    # Ensure a UserProfile exists (defensive fallback alongside the post_save signal)
+    """Allow the logged-in user to update their profile details or change their password."""
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
+    user_form = UserEmailForm(instance=request.user)
+    profile_form = ProfileUpdateForm(instance=profile)
+    password_form = StyledPasswordChangeForm(user=request.user)
+
     if request.method == "POST":
-        # Bind both forms to request.user and profile so users can only edit their own records
-        user_form = UserEmailForm(request.POST, instance=request.user)
-        profile_form = ProfileUpdateForm(request.POST, instance=profile)
-        if user_form.is_valid() and profile_form.is_valid():
-            user_form.save()
-            profile_form.save()
-            messages.success(request, "Your profile has been updated.")
-            return redirect("accounts:dashboard")
-    else:
-        user_form = UserEmailForm(instance=request.user)
-        profile_form = ProfileUpdateForm(instance=profile)
+        if "change_password" in request.POST:
+            password_form = StyledPasswordChangeForm(user=request.user, data=request.POST)
+            if password_form.is_valid():
+                user = password_form.save()
+                # Keep the current session active after password rotation
+                update_session_auth_hash(request, user)
+                messages.success(request, "Your password has been updated.")
+                return redirect("accounts:profile")
+        else:
+            user_form = UserEmailForm(request.POST, instance=request.user)
+            profile_form = ProfileUpdateForm(request.POST, instance=profile)
+            if user_form.is_valid() and profile_form.is_valid():
+                user_form.save()
+                profile_form.save()
+                messages.success(request, "Your profile has been updated.")
+                return redirect("accounts:dashboard")
 
     return render(
         request,
@@ -54,6 +67,7 @@ def profile_view(request):
         {
             "user_form": user_form,
             "profile_form": profile_form,
+            "password_form": password_form,
             "profile": profile,
         },
     )

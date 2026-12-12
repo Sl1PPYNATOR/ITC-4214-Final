@@ -113,6 +113,8 @@ class StaffUserUpdateForm(forms.ModelForm):
         if commit:
             user.save()
             if hasattr(user, "profile"):
+                if not user.is_staff and not user.is_superuser:
+                    user.profile.role = "registered"
                 user.profile.save()
             self.save_m2m()
 

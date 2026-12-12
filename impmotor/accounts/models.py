@@ -51,15 +51,14 @@ class UserProfile(models.Model):
             if not self.user.is_staff:
                 self.user.is_staff = True
                 self.user.save(update_fields=["is_staff"])
-        elif self.role == "employee":
-            if not self.user.is_staff:
-                self.user.is_staff = True
-                self.user.save(update_fields=["is_staff"])
-        elif self.role == "registered" and self.user.is_staff:
-            self.user.is_staff = False
-            self.user.save(update_fields=["is_staff"])
-        elif self.user.is_staff and self.role != "employee":
+        elif self.user.is_staff:
             self.role = "employee"
+        elif self.role == "employee":
+            # Only promote is_staff if role was explicitly set to "employee"
+            self.user.is_staff = True
+            self.user.save(update_fields=["is_staff"])
+        else:
+            self.role = "registered"
 
         super().save(*args, **kwargs)
 

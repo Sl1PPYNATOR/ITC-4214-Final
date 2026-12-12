@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.core.validators import MaxValueValidator, MinValueValidator
 from .models import BIO_MAX_LENGTH, CITY_MAX_LENGTH, PHONE_MAX_VALUE, PHONE_MIN_VALUE, UserProfile
@@ -39,7 +39,18 @@ class UserEmailForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["email"].widget.attrs.update({"class": "form-control"})
 
-
+class StyledPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field_name, field in self.fields.items():
+            css_classes = field.widget.attrs.get("class", "")
+            if "form-control" not in css_classes.split():
+                css_classes = f"{css_classes} form-control".strip()
+            if self.is_bound and self.errors.get(field_name):
+                if "is-invalid" not in css_classes.split():
+                    css_classes = f"{css_classes} is-invalid".strip()
+            field.widget.attrs["class"] = css_classes
+            
 class ProfileUpdateForm(forms.ModelForm):
     phone = forms.IntegerField(
         required=False,
@@ -86,6 +97,7 @@ class ProfileUpdateForm(forms.ModelForm):
             }
         ),
     )
+    
 
     class Meta:
         model = UserProfile
@@ -97,3 +109,5 @@ class ProfileUpdateForm(forms.ModelForm):
             existing_classes = field.widget.attrs.get("class", "")
             if "form-control" not in existing_classes.split():
                 field.widget.attrs["class"] = f"{existing_classes} form-control".strip()
+
+    
