@@ -3,10 +3,6 @@
 
 {% block title %}About | Imperium Motoring{% endblock %}
 
-{% block extra_head %}
-<script src="{% static 'js/carousel.js' %}" defer></script>
-{% endblock %}
-
 {% block body %}
 <section class="mb-5">
     <div class="row">
@@ -82,20 +78,6 @@
                 <p class="text-muted small mb-0">Manages vehicle sourcing, delivery coordination, and client milestone reporting across the dealership.</p>
             </div>
         </div>
-    </div>
-</section>
-
-<section class="mb-5">
-    <div class="text-center mb-4">
-        <h2 class="fw-bold">Workshop Insights &amp; Process</h2>
-        <p class="text-muted">A dynamic look into our preparation and curation workflow.</p>
-    </div>
-
-    <div id="about-carousel"
-        data-img1="{% static 'img/about-carousel/1.png' %}"
-        data-img2="{% static 'img/about-carousel/2.png' %}"
-        data-img3="{% static 'img/about-carousel/3.png' %}">
-        {% include "partials/carousel.html" %}
     </div>
 </section>
 {% endblock %}

@@ -1,6 +1,7 @@
 (function ($) {
   "use strict";
 
+  // toggle the subcategory dropdown to match the selected parent category
   function syncSubcategories($parentSelect) {
     const $form = $parentSelect.closest(".catalogue-filter-form");
     const subMap = $form.data("subcategoryMap") || {};

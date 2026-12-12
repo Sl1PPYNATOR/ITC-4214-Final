@@ -5,7 +5,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     initializeCarousel("#home-carousel", "home-carousel-inner");
-    initializeCarousel("#about-carousel", "about-carousel-inner");
 });
 
 function initializeCarousel(containerSelector, uniqueId) {
