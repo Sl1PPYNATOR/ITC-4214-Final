@@ -19,8 +19,10 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+admin_prefix = f"{settings.ADMIN_URL_PATH}/" if settings.ADMIN_URL_PATH else "ops-portal/"
+
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path(admin_prefix, admin.site.urls),
     path("", include("home.urls")),
     path("catalogue/", include("catalogue.urls", namespace="catalogue")),
     path("accounts/", include("accounts.urls", namespace="accounts")),
