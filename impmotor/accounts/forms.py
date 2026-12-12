@@ -1,11 +1,18 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from django.core.validators import MinValueValidator
-from .models import UserProfile
+from django.core.validators import MaxValueValidator, MinValueValidator
+from .models import BIO_MAX_LENGTH, CITY_MAX_LENGTH, PHONE_MAX_VALUE, PHONE_MIN_VALUE, UserProfile
+
+EMAIL_MAX_LENGTH = 254
+
 
 class RegisterForm(UserCreationForm):
-    email = forms.EmailField(required=True)
+    email = forms.EmailField(
+        required=True,
+        max_length=EMAIL_MAX_LENGTH,
+        widget=forms.EmailInput(attrs={"maxlength": EMAIL_MAX_LENGTH}),
+    )
 
     class Meta:
         model = User
@@ -18,7 +25,11 @@ class RegisterForm(UserCreationForm):
 
 
 class UserEmailForm(forms.ModelForm):
-    email = forms.EmailField(required=True)
+    email = forms.EmailField(
+        required=True,
+        max_length=EMAIL_MAX_LENGTH,
+        widget=forms.EmailInput(attrs={"maxlength": EMAIL_MAX_LENGTH}),
+    )
 
     class Meta:
         model = User
@@ -32,17 +43,46 @@ class UserEmailForm(forms.ModelForm):
 class ProfileUpdateForm(forms.ModelForm):
     phone = forms.IntegerField(
         required=False,
+        min_value=PHONE_MIN_VALUE,
+        max_value=PHONE_MAX_VALUE,
         validators=[
             MinValueValidator(
-                1000000,
+                PHONE_MIN_VALUE,
                 message="Enter a valid phone number (at least 7 digits).",
-            )
+            ),
+            MaxValueValidator(
+                PHONE_MAX_VALUE,
+                message="Enter a valid phone number (at most 15 digits).",
+            ),
         ],
         widget=forms.NumberInput(
             attrs={
                 "class": "form-control",
                 "placeholder": "6912345678",
-                "min": "1000000",
+                "min": str(PHONE_MIN_VALUE),
+                "max": str(PHONE_MAX_VALUE),
+            }
+        ),
+    )
+    city = forms.CharField(
+        required=False,
+        max_length=CITY_MAX_LENGTH,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "City",
+                "maxlength": str(CITY_MAX_LENGTH),
+            }
+        ),
+    )
+    bio = forms.CharField(
+        required=False,
+        max_length=BIO_MAX_LENGTH,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 3,
+                "maxlength": str(BIO_MAX_LENGTH),
             }
         ),
     )
@@ -50,16 +90,6 @@ class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = UserProfile
         fields = ["phone", "city", "bio"]
-        widgets = {
-            "city": forms.TextInput(attrs={"class": "form-control", "placeholder": "City"}),
-            "bio": forms.Textarea(
-                attrs={
-                    "class": "form-control",
-                    "rows": 3,
-                    "maxlength": 300,
-                }
-            ),
-        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

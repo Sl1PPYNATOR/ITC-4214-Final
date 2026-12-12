@@ -1,8 +1,14 @@
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+
+
+PHONE_MIN_VALUE = 1000000
+PHONE_MAX_VALUE = 999999999999999
+CITY_MAX_LENGTH = 80
+BIO_MAX_LENGTH = 300
 
 
 class UserProfile(models.Model):
@@ -27,13 +33,17 @@ class UserProfile(models.Model):
         null=True,
         validators=[
             MinValueValidator(
-                1000000,
+                PHONE_MIN_VALUE,
                 message="Enter a valid phone number (at least 7 digits).",
-            )
+            ),
+            MaxValueValidator(
+                PHONE_MAX_VALUE,
+                message="Enter a valid phone number (at most 15 digits).",
+            ),
         ],
     )
-    city = models.CharField(max_length=80, blank=True)
-    bio = models.TextField(max_length=300, blank=True)
+    city = models.CharField(max_length=CITY_MAX_LENGTH, blank=True)
+    bio = models.TextField(max_length=BIO_MAX_LENGTH, blank=True)
 
     def save(self, *args, **kwargs):
         if self.user.is_superuser:

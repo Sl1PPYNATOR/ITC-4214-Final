@@ -12,6 +12,8 @@ from .models import Order, OrderItem
 
 
 def _get_cart_ids(session):
+    """Normalize session cart storage into a list of integer vehicle IDs.
+    Supports both legacy dict-based carts and list-based session carts."""
     raw_cart = session.get("cart", [])
     if isinstance(raw_cart, dict):
         return [int(k) for k in raw_cart.keys()]
@@ -19,15 +21,18 @@ def _get_cart_ids(session):
 
 
 def _save_cart_ids(session, car_ids):
+    """Persist deduplicated integer car IDs and mark the session modified."""
     session["cart"] = list(dict.fromkeys(int(pk) for pk in car_ids))
     session.modified = True
 
 
 def cart_detail(request):
+    """Display vehicles currently in the session cart and compute subtotal/availability flags."""
     cart_ids = _get_cart_ids(request.session)
     cars_qs = Car.objects.filter(pk__in=cart_ids).select_related("brand", "category")
     car_map = {car.pk: car for car in cars_qs}
 
+    # Prune any stored IDs that no longer exist in the catalogue
     valid_ids = [pk for pk in cart_ids if pk in car_map]
     if valid_ids != cart_ids:
         _save_cart_ids(request.session, valid_ids)
@@ -49,9 +54,11 @@ def cart_detail(request):
 
 @login_required
 def order_list(request):
+    """List the current user's orders filtered by active, history, or all tabs."""
     tab = request.GET.get("tab", "all")
     history_status = request.GET.get("history_status", "all")
 
+    # Scope strictly to request.user so users can only view their own orders
     qs = (
         Order.objects.filter(user=request.user)
         .prefetch_related("items", "items__car", "items__car__brand")
@@ -92,6 +99,7 @@ def order_list(request):
 
 @require_POST
 def cart_add(request, car_pk):
+    """Add an available vehicle to the user's session cart."""
     car = get_object_or_404(Car, pk=car_pk)
     if not car.is_available:
         messages.error(request, "This vehicle is currently unavailable and cannot be added to the cart.")
@@ -110,6 +118,7 @@ def cart_add(request, car_pk):
 
 @require_POST
 def cart_remove(request, car_pk):
+    """Remove a specific vehicle from the session cart."""
     cart_ids = [cid for cid in _get_cart_ids(request.session) if cid != car_pk]
     _save_cart_ids(request.session, cart_ids)
     messages.info(request, "Vehicle removed from your cart.")
@@ -118,6 +127,7 @@ def cart_remove(request, car_pk):
 
 @require_POST
 def cart_clear(request):
+    """Empty all items from the session cart."""
     _save_cart_ids(request.session, [])
     messages.info(request, "Your cart has been cleared.")
     return redirect("orders:cart_detail")
@@ -141,6 +151,7 @@ def order_create(request, car_pk):
 
 @login_required
 def checkout_view(request):
+    """Validate cart items, prefill profile details, and atomically create a pending order."""
     cart_ids = _get_cart_ids(request.session)
     if not cart_ids:
         messages.warning(request, "Your cart is empty.")
@@ -165,6 +176,7 @@ def checkout_view(request):
     if request.method == "POST":
         form = CheckoutForm(request.POST)
         if form.is_valid():
+            # Lock car rows inside a transaction to prevent concurrent double-booking
             with transaction.atomic():
                 locked_cars = list(Car.objects.select_for_update().filter(pk__in=cart_ids))
                 if len(locked_cars) != len(cart_ids) or any(not c.is_available for c in locked_cars):
@@ -188,6 +200,7 @@ def checkout_view(request):
                     )
 
                 order.recalculate_total()
+                # Reserve ordered vehicles so other users cannot purchase them while pending/confirmed
                 Car.objects.filter(pk__in=[c.pk for c in locked_cars]).update(is_available=False)
                 _save_cart_ids(request.session, [])
 
@@ -220,6 +233,7 @@ def checkout_view(request):
 
 @login_required
 def order_detail(request, pk):
+    """Display details for a single order owned by the logged-in user."""
     order = get_object_or_404(
         Order.objects.prefetch_related("items", "items__car", "items__car__brand", "items__car__category"),
         pk=pk,
@@ -230,6 +244,7 @@ def order_detail(request, pk):
 
 @login_required
 def manage_orders(request):
+    """Staff-only order list view; non-staff users are redirected to their own orders."""
     if not request.user.is_staff:
         return redirect("orders:order_list")
     orders = Order.objects.select_related("user").prefetch_related("items", "items__car")[:50]
@@ -239,6 +254,7 @@ def manage_orders(request):
 @login_required
 @require_POST
 def order_cancel(request, pk):
+    """Cancel an active order owned by the user and restore vehicle availability."""
     order = get_object_or_404(
         Order.objects.prefetch_related("items", "items__car"),
         pk=pk,

@@ -9,6 +9,7 @@ from .models import Brand, Car, CarView, Category, Country, SearchLog
 
 
 def _parse_int(value):
+    """Safely parse a query string value into an int, returning None if blank or invalid."""
     try:
         return int(value) if value not in (None, "") else None
     except (TypeError, ValueError):
@@ -16,10 +17,13 @@ def _parse_int(value):
 
 
 def car_list(request):
+    """Filter, sort, and display catalogue vehicles along with filter dropdown options."""
+    # Preload foreign keys to avoid N+1 queries when rendering car cards and badges
     cars = Car.objects.select_related(
         "brand", "brand__country", "category", "category__parent"
     ).all()
 
+    # Read string filter and sort parameters from the GET query string
     query = request.GET.get("q", "").strip()
     selected_brand = request.GET.get("brand", "").strip()
     selected_category = request.GET.get("category", "").strip()
@@ -31,6 +35,7 @@ def car_list(request):
     selected_availability = request.GET.get("availability", "all").strip()
     sort_by = request.GET.get("sort", "newest").strip()
 
+    # Parse numeric range filters safely so malformed inputs don't raise 400/500 errors
     min_year = _parse_int(request.GET.get("min_year"))
     max_year = _parse_int(request.GET.get("max_year"))
     min_price = _parse_int(request.GET.get("min_price"))
@@ -42,11 +47,13 @@ def car_list(request):
     min_displacement = _parse_int(request.GET.get("min_displacement"))
     max_displacement = _parse_int(request.GET.get("max_displacement"))
 
+    # Case-insensitive keyword search across vehicle title, model, brand, color, and description
     if query:
         cars = cars.filter(
             Q(title__icontains=query)
             | Q(model_name__icontains=query)
             | Q(brand__name__icontains=query)
+            | Q(color__icontains=query)
             | Q(description__icontains=query)
         )
 
@@ -63,6 +70,7 @@ def car_list(request):
             Q(category__slug=selected_category) | Q(category__parent__slug=selected_category)
         )
 
+    # Match country by ISO code or primary key case-insensitively
     if selected_country:
         cars = cars.filter(
             Q(brand__country__code__iexact=selected_country)
@@ -83,6 +91,7 @@ def car_list(request):
     elif selected_availability == "unavailable":
         cars = cars.filter(is_available=False)
 
+    # Apply inclusive lower/upper bounds for numeric specs
     if min_year is not None:
         cars = cars.filter(year__gte=min_year)
     if max_year is not None:
@@ -108,6 +117,7 @@ def car_list(request):
     if max_displacement is not None:
         cars = cars.filter(engine_displacement__lte=max_displacement)
 
+    # Map sort keys to deterministic ORM ordering tuples (with title tie-breaker)
     sort_map = {
         "newest": ("-created_at", "title"),
         "price_asc": ("price", "title"),
@@ -123,6 +133,7 @@ def car_list(request):
     }
     cars = cars.order_by(*sort_map.get(sort_by, ("-created_at", "title")))
 
+    # Record search/brand queries for search analytics (truncated to field max lengths)
     if query or selected_brand:
         SearchLog.objects.create(
             user=request.user if request.user.is_authenticated else None,
@@ -130,6 +141,7 @@ def car_list(request):
             brand_filter=selected_brand[:80],
         )
 
+    # Build parent -> subcategories lookup serialized as JSON for dynamic filtering in car_list.js
     top_categories = Category.objects.filter(parent__isnull=True).order_by("name")
     subcategories = Category.objects.filter(parent__isnull=False).select_related("parent").order_by("name")
 
@@ -158,6 +170,7 @@ def car_list(request):
         "selected_engine": selected_engine,
         "selected_availability": selected_availability,
         "sort_by": sort_by,
+        # Preserve raw query strings so inputs retain what the user typed
         "min_year": request.GET.get("min_year", ""),
         "max_year": request.GET.get("max_year", ""),
         "min_price": request.GET.get("min_price", ""),
@@ -173,12 +186,16 @@ def car_list(request):
 
 
 def car_detail(request, pk):
+    """Display a single vehicle's details, reviews, wishlist state, and recommendations."""
     car = get_object_or_404(Car.objects.select_related("brand", "category"), pk=pk)
+
+    # Log a view event for analytics and recommendation tracking
     CarView.objects.create(
         car=car,
         user=request.user if request.user.is_authenticated else None,
     )
 
+    # Fetch reviews with author info and aggregate rating stats in the database
     reviews = car.reviews.select_related("user").all()
     stats = reviews.aggregate(
         avg_rating=Avg("rating"),
@@ -189,11 +206,13 @@ def car_detail(request, pk):
     user_review = None
     review_form = None
 
+    # Populate current user's wishlist status and existing review form if signed in
     if request.user.is_authenticated:
         is_wishlisted = WishlistItem.objects.filter(user=request.user, car=car).exists()
         user_review = reviews.filter(user=request.user).first()
         review_form = CarReviewForm(instance=user_review)
 
+    # Exclude the currently viewed car and cap recommendations at 4 items
     recommended_cars = [
         rec for rec in get_recommended_cars(request.user, limit=5) if rec.pk != car.pk
     ][:4]

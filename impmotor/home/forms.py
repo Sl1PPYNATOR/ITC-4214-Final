@@ -45,3 +45,12 @@ class ContactForm(forms.ModelForm):
                 }
             ),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Ensure server-side validation errors display Bootstrap's .invalid-feedback without JS
+        if self.is_bound:
+            for field_name in self.errors:
+                if field_name in self.fields:
+                    existing_classes = self.fields[field_name].widget.attrs.get("class", "")
+                    self.fields[field_name].widget.attrs["class"] = f"{existing_classes} is-invalid".strip()

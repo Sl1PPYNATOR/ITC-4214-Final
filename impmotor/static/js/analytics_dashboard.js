@@ -5,6 +5,7 @@ $(function () {
   const $categorySelect = $("#id_category");
   const apiUrl = $form.data("api-url");
 
+  // Keep references to Chart.js chart instances so we can destroy them before re-rendering
   let ordersRevenueChart = null;
   let registrationsChart = null;
 

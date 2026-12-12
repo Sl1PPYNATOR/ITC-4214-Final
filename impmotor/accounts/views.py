@@ -12,6 +12,7 @@ from .models import UserProfile
 
 
 def register_view(request):
+    """Register a new user account, log them in immediately, and redirect home."""
     if request.user.is_authenticated:
         return redirect("home:index")
 
@@ -30,9 +31,12 @@ def register_view(request):
 
 @login_required
 def profile_view(request):
+    """Allow the logged-in user to view and update their email and profile details."""
+    # Ensure a UserProfile exists (defensive fallback alongside the post_save signal)
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
     if request.method == "POST":
+        # Bind both forms to request.user and profile so users can only edit their own records
         user_form = UserEmailForm(request.POST, instance=request.user)
         profile_form = ProfileUpdateForm(request.POST, instance=profile)
         if user_form.is_valid() and profile_form.is_valid():
@@ -57,23 +61,24 @@ def profile_view(request):
 
 @login_required
 def dashboard_view(request):
+    """Render the current user's personal activity dashboard (wishlist, reviews, history, orders)."""
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
-    # 1. User's Wishlist
+    # 1. User's Wishlist (scoped to request.user)
     wishlist_items = (
         WishlistItem.objects.filter(user=request.user)
         .select_related("car", "car__brand", "car__category")
         .order_by("-created_at")
     )
 
-    # 2. User's Reviews
+    # 2. User's Reviews (scoped to request.user)
     user_reviews = (
         CarReview.objects.filter(user=request.user)
         .select_related("car", "car__brand")
         .order_by("-updated_at")
     )
 
-    # 3. Recently Viewed Cars (unique, preserving most recent view)
+    # 3. Recently Viewed Cars (deduplicated by car_id while keeping newest view order)
     recent_views_qs = (
         CarView.objects.filter(user=request.user)
         .select_related("car", "car__brand", "car__category")
@@ -88,7 +93,7 @@ def dashboard_view(request):
         if len(recent_views) >= 6:
             break
 
-    # 4. Recent Searches
+    # 4. Recent Searches (ignore empty search logs where neither query nor brand was set)
     recent_searches = (
         SearchLog.objects.filter(user=request.user)
         .exclude(query="", brand_filter="")
@@ -98,7 +103,7 @@ def dashboard_view(request):
     # 5. Personalized Recommendations
     recommendations = get_recommended_cars(request.user, limit=4)
 
-# 6. Order Counts (Active = pending + confirmed; History = completed + cancelled)
+    # 6. Order Counts (Active = pending + confirmed; History = completed + cancelled)
     active_orders_count = Order.objects.filter(
         user=request.user,
         status__in=["pending", "confirmed"],

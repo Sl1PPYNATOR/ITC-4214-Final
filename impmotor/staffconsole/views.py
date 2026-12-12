@@ -29,6 +29,7 @@ from .forms import (
 User = get_user_model()
 
 def staff_required(view_func):
+    """Restrict view access to authenticated staff users; raise 403 otherwise."""
     @wraps(view_func)
     def _wrapped(request, *args, **kwargs):
         if not is_staff_user(request.user):
@@ -37,11 +38,14 @@ def staff_required(view_func):
 
     return _wrapped
 
+
 def is_staff_user(user):
+    """Return True if the user is logged in and flagged as staff."""
     return user.is_authenticated and user.is_staff
 
 
 def _get_category_map():
+    """Build a parent_id -> [{id, name}, ...] mapping for car_form.js dynamic dropdowns."""
     subcategories = Category.objects.filter(parent__isnull=False).values("id", "name", "parent_id")
     mapping = {}
     for sub in subcategories:
@@ -50,6 +54,7 @@ def _get_category_map():
 
 
 def _get_other_category_id():
+    """Return the primary key string for the top-level 'other' category if it exists."""
     other_cat = Category.objects.filter(slug="other", parent__isnull=True).first()
     return str(other_cat.pk) if other_cat else ""
 
@@ -59,12 +64,14 @@ def _get_other_category_id():
 
 @staff_required
 def vehicle_list(request):
+    """List all vehicles in the staff console."""
     vehicles = Car.objects.select_related("brand", "category", "category__parent").order_by("-created_at", "title")
     return render(request, "staffconsole/vehicle_list.html", {"active_tab": "vehicles", "vehicles": vehicles})
 
 
 @staff_required
 def vehicle_create(request):
+    """Create a new vehicle record, optionally returning to a fresh form via _addanother."""
     if request.method == "POST":
         form = CarForm(request.POST, request.FILES)
         if form.is_valid():
@@ -94,6 +101,7 @@ def vehicle_create(request):
 
 @staff_required
 def vehicle_update(request, pk):
+    """Update an existing vehicle's details and category assignment."""
     car = get_object_or_404(Car, pk=pk)
     if request.method == "POST":
         form = CarForm(request.POST, request.FILES, instance=car)
@@ -123,6 +131,7 @@ def vehicle_update(request, pk):
 
 @staff_required
 def vehicle_delete(request, pk):
+    """Confirm and delete a vehicle after a POST request."""
     car = get_object_or_404(Car, pk=pk)
     if request.method == "POST":
         title = car.title
@@ -147,12 +156,14 @@ def vehicle_delete(request, pk):
 
 @staff_required
 def brand_list(request):
+    """List brands with their associated country and vehicle count."""
     brands = Brand.objects.select_related("country").annotate(car_count=Count("cars")).order_by("name")
     return render(request, "staffconsole/brand_list.html", {"active_tab": "brands", "brands": brands})
 
 
 @staff_required
 def brand_create(request):
+    """Create a new vehicle brand."""
     if request.method == "POST":
         form = BrandForm(request.POST)
         if form.is_valid():
@@ -180,6 +191,7 @@ def brand_create(request):
 
 @staff_required
 def brand_update(request, pk):
+    """Edit an existing brand."""
     brand = get_object_or_404(Brand, pk=pk)
     if request.method == "POST":
         form = BrandForm(request.POST, instance=brand)
@@ -207,6 +219,7 @@ def brand_update(request, pk):
 
 @staff_required
 def brand_delete(request, pk):
+    """Confirm and delete a brand."""
     brand = get_object_or_404(Brand, pk=pk)
     if request.method == "POST":
         name = brand.name
@@ -226,12 +239,14 @@ def brand_delete(request, pk):
 
 @staff_required
 def category_list(request):
+    """List vehicle categories and subcategories with assigned car counts."""
     categories = Category.objects.select_related("parent").annotate(car_count=Count("cars")).order_by("parent__name", "name")
     return render(request, "staffconsole/category_list.html", {"active_tab": "categories", "categories": categories})
 
 
 @staff_required
 def category_create(request):
+    """Create a new category or subcategory."""
     if request.method == "POST":
         form = CategoryForm(request.POST)
         if form.is_valid():
@@ -259,6 +274,7 @@ def category_create(request):
 
 @staff_required
 def category_update(request, pk):
+    """Edit an existing category."""
     category = get_object_or_404(Category, pk=pk)
     if request.method == "POST":
         form = CategoryForm(request.POST, instance=category)
@@ -286,6 +302,7 @@ def category_update(request, pk):
 
 @staff_required
 def category_delete(request, pk):
+    """Confirm and delete a category."""
     category = get_object_or_404(Category, pk=pk)
     if request.method == "POST":
         name = str(category)
@@ -305,12 +322,14 @@ def category_delete(request, pk):
 
 @staff_required
 def country_list(request):
+    """List countries with associated brand counts."""
     countries = Country.objects.annotate(brand_count=Count("brands")).order_by("name")
     return render(request, "staffconsole/country_list.html", {"active_tab": "countries", "countries": countries})
 
 
 @staff_required
 def country_create(request):
+    """Create a new country record."""
     if request.method == "POST":
         form = CountryForm(request.POST)
         if form.is_valid():
@@ -338,6 +357,7 @@ def country_create(request):
 
 @staff_required
 def country_update(request, pk):
+    """Edit an existing country record."""
     country = get_object_or_404(Country, pk=pk)
     if request.method == "POST":
         form = CountryForm(request.POST, instance=country)
@@ -365,6 +385,7 @@ def country_update(request, pk):
 
 @staff_required
 def country_delete(request, pk):
+    """Confirm and delete a country record."""
     country = get_object_or_404(Country, pk=pk)
     if request.method == "POST":
         name = country.name
@@ -384,12 +405,14 @@ def country_delete(request, pk):
 
 @staff_required
 def user_list(request):
+    """List user accounts ordered by join date."""
     users = User.objects.order_by("-date_joined")
     return render(request, "staffconsole/user_list.html", {"active_tab": "users", "users": users})
 
 
 @staff_required
 def user_create(request):
+    """Create a user account via StaffUserCreateForm."""
     if request.method == "POST":
         form = StaffUserCreateForm(request.POST)
         if form.is_valid():
@@ -417,7 +440,9 @@ def user_create(request):
 
 @staff_required
 def user_update(request, pk):
+    """Update user roles/password; prevent non-superusers from editing superuser accounts."""
     target_user = get_object_or_404(User, pk=pk)
+    # Privilege escalation guard: non-superusers cannot modify superuser accounts
     if target_user.is_superuser and not request.user.is_superuser:
         raise PermissionDenied
     if request.method == "POST":
@@ -439,6 +464,7 @@ def user_update(request, pk):
             "page_title": f"Edit User: {target_user.username}",
             "submit_label": "Update User",
             "cancel_url": "staffconsole:user_list",
+            # Prevent self-deletion from the edit screen
             "delete_url": None if target_user == request.user else "staffconsole:user_delete",
         },
     )
@@ -446,6 +472,7 @@ def user_update(request, pk):
 
 @staff_required
 def user_delete(request, pk):
+    """Delete another user account after confirmation; block deleting oneself."""
     target_user = get_object_or_404(User, pk=pk)
     if target_user == request.user:
         messages.error(request, "You cannot delete your own account while logged in.")
@@ -464,12 +491,12 @@ def user_delete(request, pk):
     )
 
 
-
 # --- CONTACT MESSAGES ---
 
 
 @staff_required
 def message_list(request):
+    """List contact inquiries filtered by read/unread status."""
     status = request.GET.get("status", "all")
     qs = ContactMessage.objects.select_related("user")
 
@@ -492,6 +519,7 @@ def message_list(request):
 
 @staff_required
 def message_toggle_read(request, pk):
+    """Flip the is_read flag on a contact message via POST."""
     if request.method == "POST":
         inquiry = get_object_or_404(ContactMessage, pk=pk)
         inquiry.is_read = not inquiry.is_read
@@ -503,6 +531,7 @@ def message_toggle_read(request, pk):
 
 @staff_required
 def message_delete(request, pk):
+    """Confirm and delete a contact inquiry."""
     inquiry = get_object_or_404(ContactMessage, pk=pk)
     if request.method == "POST":
         inquiry.delete()
@@ -519,8 +548,10 @@ def message_delete(request, pk):
         },
     )
 
+
 @staff_required
 def message_detail(request, pk):
+    """View a single contact inquiry and mark it as read."""
     inquiry = get_object_or_404(ContactMessage.objects.select_related("user"), pk=pk)
     if not inquiry.is_read:
         inquiry.is_read = True
@@ -535,11 +566,13 @@ def message_detail(request, pk):
         },
     )
 
+
 # --- REVIEWS & WISHLISTS (VIEW & DELETE ONLY) ---
 
 
 @staff_required
 def review_list(request):
+    """List vehicle reviews with optional star-rating filtering."""
     reviews = CarReview.objects.select_related("user", "car", "car__brand").all()
     rating_filter = request.GET.get("rating", "").strip()
     if rating_filter.isdigit():
@@ -558,6 +591,7 @@ def review_list(request):
 
 @staff_required
 def review_delete(request, pk):
+    """Confirm and delete a user review."""
     review = get_object_or_404(CarReview, pk=pk)
     if request.method == "POST":
         label = f"{review.user.username}'s review on {review.car.title}"
@@ -576,8 +610,10 @@ def review_delete(request, pk):
         },
     )
 
+
 @staff_required
 def review_detail(request, pk):
+    """Display full details for a single vehicle review."""
     review = get_object_or_404(
         CarReview.objects.select_related("user", "car", "car__brand"),
         pk=pk,
@@ -594,6 +630,7 @@ def review_detail(request, pk):
 
 @staff_required
 def wishlist_list(request):
+    """List user wishlist entries across vehicles."""
     wishlist_items = WishlistItem.objects.select_related("user", "car", "car__brand").all()
     return render(
         request,
@@ -607,6 +644,7 @@ def wishlist_list(request):
 
 @staff_required
 def wishlist_delete(request, pk):
+    """Confirm and remove a wishlist entry."""
     item = get_object_or_404(WishlistItem, pk=pk)
     if request.method == "POST":
         label = f"{item.user.username}'s wishlist item for {item.car.title}"
@@ -625,11 +663,13 @@ def wishlist_delete(request, pk):
         },
     )
 
+
 # --- ORDERS ---
 
 
 @staff_required
 def order_list(request):
+    """List customer orders with optional status filtering."""
     status = request.GET.get("status", "all").strip()
     orders = (
         Order.objects.select_related("user")
@@ -656,6 +696,7 @@ def order_list(request):
 
 @staff_required
 def order_detail(request, pk):
+    """Inspect an order and atomically update its status, total, and car availability."""
     order = get_object_or_404(
         Order.objects.select_related("user").prefetch_related(
             "items", "items__car", "items__car__brand", "items__car__category"
@@ -667,6 +708,7 @@ def order_detail(request, pk):
     if request.method == "POST":
         new_status = request.POST.get("status", "").strip()
         if new_status in valid_statuses:
+            # Keep status, total recalculation, and vehicle availability consistent
             with transaction.atomic():
                 order.status = new_status
                 order.save(update_fields=["status", "updated_at"])
@@ -689,8 +731,10 @@ def order_detail(request, pk):
         },
     )
 
+
 @staff_required
 def order_delete(request, pk):
+    """Release reserved vehicles and permanently delete an order inside a transaction."""
     order = get_object_or_404(Order, pk=pk)
     if request.method == "POST":
         order_label = f"Order #{order.pk}"
@@ -711,9 +755,12 @@ def order_delete(request, pk):
         },
     )
 
+
 # --- ANALYTICS ---
 
+
 def _parse_analytics_filters(request):
+    """Parse and normalize date range and optional category filter from query params."""
     today = timezone.localdate()
     default_start = today.replace(day=1)
 
@@ -731,6 +778,7 @@ def _parse_analytics_filters(request):
     except ValueError:
         end_date = today
 
+    # Swap inverted bounds so queries remain inclusive from start_date to end_date
     if start_date > end_date:
         start_date, end_date = end_date, start_date
 
@@ -746,6 +794,7 @@ def _parse_analytics_filters(request):
 
 @staff_required
 def analytics_dashboard(request):
+    """Render the staff analytics shell with initial filter values."""
     start_date, end_date, selected_category, _ = _parse_analytics_filters(request)
     categories = Category.objects.select_related("parent").order_by("parent__name", "name")
 
@@ -761,6 +810,7 @@ def analytics_dashboard(request):
 
 @staff_required
 def analytics_data_api(request):
+    """Return JSON metrics, daily time series, leaderboards, and low-engagement cars."""
     start_date, end_date, selected_category, category_filter = _parse_analytics_filters(request)
     tz = timezone.get_current_timezone()
 
@@ -803,6 +853,7 @@ def analytics_data_api(request):
         for row in daily_orders_qs
     }
 
+    # Fill every day in [start_date, end_date] so chart series have no missing dates
     series_labels = []
     series_orders = []
     series_revenue = []
