@@ -1,7 +1,9 @@
 # ITC-4214 Final Project
 
 **Author:** Marios Lampropoulos
+
 **Live Deployment:** https://slippynator.eu.pythonanywhere.com/catalogue/
+
 **Repository:** https://github.com/Sl1PPYNATOR/ITC-4214-Final
 
 ## Lighthouse Audit Summary (`/catalogue/`)
